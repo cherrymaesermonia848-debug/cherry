@@ -89,7 +89,7 @@ export default function AccessibilityWidget() {
   return (
     <div className="accessibility-widget relative z-[60] shrink-0" onClick={(event) => event.stopPropagation()}>
       {isOpen && (
-        <section id="accessibility-panel" aria-labelledby="accessibility-panel-title" className="absolute right-0 top-full mt-2 max-h-[min(78vh,44rem)] w-[min(21rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-2xl sm:p-4">
+        <section id="accessibility-panel" aria-labelledby="accessibility-panel-title" className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-[100] mt-0 max-h-[min(78dvh,44rem)] w-[min(21rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-2xl sm:p-4 lg:absolute lg:right-0 lg:top-full lg:z-auto lg:mt-2">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 id="accessibility-panel-title" className="text-base font-bold">Accessibility</h2>
             <button ref={closeButtonRef} type="button" onClick={togglePanel} aria-label="Close accessibility settings" className="grid size-8 place-items-center rounded-md text-lg text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">×</button>

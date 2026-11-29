@@ -337,6 +337,12 @@ export default function Home() {
   const [galleryViewerIndex, setGalleryViewerIndex] = useState<number | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    if (isMobileMenuOpen) document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [isMobileMenuOpen]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const place = places[placeIndex];
   const featuredFestival = publishedFestivals.find((festival) => festival.featured) ?? publishedFestivals[0] ?? null;
@@ -838,7 +844,7 @@ export default function Home() {
             <div
               className={`${
                 isMobileMenuOpen ? "flex" : "hidden"
-              } order-3 w-full min-w-0 flex-col gap-3 border-t border-white/15 pt-3 lg:order-none lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-6 lg:border-0 lg:pt-0`}
+              } fixed inset-x-0 bottom-0 top-[3.75rem] z-[60] min-h-0 w-full min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#0a7137] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 [scrollbar-width:thin] lg:static lg:order-none lg:flex lg:h-auto lg:w-auto lg:flex-row lg:items-center lg:gap-6 lg:overflow-visible lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-0`}
               id="primary-navigation"
             >
               <ul className="flex flex-col gap-1 text-[15px] text-white lg:flex-row lg:items-center lg:gap-1">
