@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type Settings = {
   textScale: number;
@@ -32,6 +32,7 @@ export default function AccessibilityWidget() {
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     try {
@@ -70,6 +71,48 @@ export default function AccessibilityWidget() {
 
   useEffect(() => { if (isOpen) closeButtonRef.current?.focus(); }, [isOpen]);
 
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+
+    const positionPanel = () => {
+      const trigger = triggerRef.current;
+      const panel = panelRef.current;
+      if (!trigger || !panel) return;
+
+      const margin = 12;
+      const gap = 8;
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      const panelWidth = Math.max(1, Math.min(336, viewportWidth - margin * 2));
+      const maxHeight = Math.max(1, viewportHeight - margin * 2);
+      panel.style.width = `${panelWidth}px`;
+      panel.style.maxHeight = `${maxHeight}px`;
+
+      const triggerRect = trigger.getBoundingClientRect();
+      const panelHeight = Math.min(panel.scrollHeight, maxHeight);
+      const left = Math.max(margin, Math.min(triggerRect.right - panelWidth, viewportWidth - panelWidth - margin));
+      const belowTop = triggerRect.bottom + gap;
+      const top = belowTop + panelHeight <= viewportHeight - margin
+        ? belowTop
+        : Math.max(margin, triggerRect.top - panelHeight - gap);
+
+      panel.style.left = `${left}px`;
+      panel.style.top = `${top}px`;
+    };
+
+    positionPanel();
+    window.addEventListener("resize", positionPanel);
+    window.addEventListener("scroll", positionPanel, true);
+    window.visualViewport?.addEventListener("resize", positionPanel);
+    window.visualViewport?.addEventListener("scroll", positionPanel);
+    return () => {
+      window.removeEventListener("resize", positionPanel);
+      window.removeEventListener("scroll", positionPanel, true);
+      window.visualViewport?.removeEventListener("resize", positionPanel);
+      window.visualViewport?.removeEventListener("scroll", positionPanel);
+    };
+  }, [isOpen]);
+
   const update = (key: keyof Settings, value: boolean | number) =>
     setSettings((current) => ({ ...current, [key]: value }));
   const resetSettings = () => setSettings(defaults);
@@ -89,7 +132,7 @@ export default function AccessibilityWidget() {
   return (
     <div className="accessibility-widget relative z-[60] shrink-0" onClick={(event) => event.stopPropagation()}>
       {isOpen && (
-        <section id="accessibility-panel" aria-labelledby="accessibility-panel-title" className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-[100] mt-0 max-h-[min(78dvh,44rem)] w-[min(21rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-2xl sm:p-4 lg:absolute lg:right-0 lg:top-full lg:z-auto lg:mt-2">
+        <section ref={panelRef} id="accessibility-panel" aria-labelledby="accessibility-panel-title" className="fixed left-3 top-3 z-[100] max-h-[calc(100dvh-1.5rem)] w-[min(21rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-2xl [scrollbar-width:thin] sm:p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 id="accessibility-panel-title" className="text-base font-bold">Accessibility</h2>
             <button ref={closeButtonRef} type="button" onClick={togglePanel} aria-label="Close accessibility settings" className="grid size-8 place-items-center rounded-md text-lg text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">×</button>
