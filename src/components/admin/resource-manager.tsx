@@ -657,49 +657,50 @@ export default function ResourceManager({
 
         
 
-        <div className="min-w-0 max-w-full rounded-lg border border-zinc-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-zinc-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 max-w-full rounded-xl border border-zinc-200 bg-white shadow-[0_8px_24px_-18px_rgba(15,23,42,0.35)]">
+          <div className="flex flex-col gap-4 border-b border-zinc-200 bg-white px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-semibold text-zinc-950">{singularName} Records</h2>
-              <p className="text-sm text-zinc-500">
-                {filteredRecords.length} of {records.length} record{records.length === 1 ? "" : "s"}
+              <h2 className="text-lg font-semibold tracking-tight text-zinc-950">{singularName} Records</h2>
+              <p className="mt-1 text-sm text-zinc-500">
+                <span className="font-semibold text-zinc-700">{filteredRecords.length}</span> of {records.length} record{records.length === 1 ? "" : "s"}
                 {searchQuery ? " matching search" : ""}
               </p>
             </div>
 
-            <div className="w-full sm:max-w-xs">
+            <div className="w-full sm:max-w-sm sm:flex-1 sm:self-center">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
+                aria-label={`Search ${singularName.toLowerCase()} records`}
                 placeholder={`Search ${singularName.toLowerCase()}...`}
-                className="h-10 w-full rounded-md border border-zinc-300 px-3 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                className="h-11 w-full rounded-lg border border-zinc-300 bg-zinc-50/60 px-4 text-sm text-zinc-950 outline-none transition placeholder:text-zinc-400 hover:border-zinc-400 focus:border-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-100"
               />
             </div>
           </div>
 
-          <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-b-lg">
+          <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-[1370px] table-fixed border-separate border-spacing-0 text-left text-sm">
-              <thead className="bg-zinc-950 text-xs font-semibold uppercase tracking-wide text-white">
+              <thead className="bg-teal-950 text-[11px] font-semibold uppercase tracking-[0.08em] text-white">
                 <tr>
-                  <th className="w-40 px-4 py-3">Name</th>
-                  <th className="w-44 px-4 py-3">Locations</th>
-                  <th className="w-48 px-4 py-3">Facebook</th>
-                  <th className="w-44 px-4 py-3">Gmail</th>
-                  <th className="w-56 px-4 py-3">Transportations</th>
-                  <th className="w-64 px-4 py-3">About</th>
-                  <th className="w-44 px-4 py-3">Image</th>
-                  <th className="w-44 px-4 py-3">Map</th>
-                  <th className="sticky right-0 z-30 w-52 min-w-52 bg-zinc-950 px-4 py-3 text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.8)]">Actions</th>
+                  <th className="w-40 border-b border-white/10 px-5 py-4">Name</th>
+                  <th className="w-44 border-b border-white/10 px-5 py-4">Locations</th>
+                  <th className="w-48 border-b border-white/10 px-5 py-4">Facebook</th>
+                  <th className="w-44 border-b border-white/10 px-5 py-4">Gmail</th>
+                  <th className="w-56 border-b border-white/10 px-5 py-4">Transportations</th>
+                  <th className="w-64 border-b border-white/10 px-5 py-4">About</th>
+                  <th className="w-44 border-b border-white/10 px-5 py-4">Image</th>
+                  <th className="w-44 border-b border-white/10 px-5 py-4">Map</th>
+                  <th className="sticky right-0 z-30 w-48 min-w-48 border-b border-white/10 bg-teal-950 px-4 py-4 text-right shadow-[-10px_0_18px_-16px_rgba(15,23,42,0.9)]">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-y divide-zinc-100/90">
                 {isLoading
                   ? Array.from({ length: 5 }).map((_, index) => (
                     <tr key={index} className="animate-pulse">
                       {Array.from({ length: 9 }).map((__, cellIndex) => (
-                        <td key={cellIndex} className="px-4 py-4">
-                          <div className="h-4 rounded bg-zinc-200" />
+                      <td key={cellIndex} className="px-5 py-5">
+                        <div className="h-4 rounded-md bg-zinc-100" />
                           {cellIndex === 0 || cellIndex === 4 || cellIndex === 5 ? (
                             <div className="mt-2 h-3 w-2/3 rounded bg-zinc-100" />
                           ) : null}
@@ -711,79 +712,79 @@ export default function ResourceManager({
                   <tr
                     key={record.id}
                     onClick={() => setSelectedRecord(record)}
-                    className="cursor-pointer align-top transition odd:bg-white even:bg-zinc-50/60 hover:bg-teal-50/60"
+                    className="group cursor-pointer align-top transition-colors odd:bg-white even:bg-zinc-50/60 hover:bg-teal-50/70"
                   >
-                    <td className="px-4 py-4">
-                      <div className="font-semibold text-zinc-950">{record.name}</div>
-                      <div className="mt-1 text-xs font-medium text-zinc-400">ID #{record.id}</div>
+                    <td className="px-5 py-5">
+                      <div className="break-words font-semibold leading-5 text-zinc-950">{record.name}</div>
+                      <div className="mt-1.5 text-xs font-medium text-zinc-400">ID #{record.id}</div>
                     </td>
-                    <td className="px-4 py-4 text-zinc-700">
-                      <span className="line-clamp-3">{record.locations}</span>
+                    <td className="px-5 py-5 text-sm leading-6 text-zinc-700">
+                      <span className="line-clamp-3 break-words">{record.locations}</span>
                     </td>
-                    <td className="px-4 py-4">
+                    <td className="px-5 py-5">
                       {record.facebook_page ? (
                         <a
                           href={record.facebook_page}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex max-w-52 items-center rounded-md bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 underline-offset-2 hover:underline"
+                          className="inline-flex min-w-0 max-w-full items-center rounded-md bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-700 underline-offset-2 transition hover:bg-sky-100 hover:underline"
                         >
-                          <span className="truncate">{record.facebook_page}</span>
+                          <span className="min-w-0 truncate">{record.facebook_page}</span>
                         </a>
                       ) : (
                         <span className="text-zinc-400">N/A</span>
                       )}
                     </td>
-                    <td className="px-4 py-4">
+                    <td className="px-5 py-5">
                       {record.gmail ? (
                         <a
                           href={`mailto:${record.gmail}`}
-                          className="inline-flex max-w-48 items-center rounded-md bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-700 underline-offset-2 hover:underline"
+                          className="inline-flex min-w-0 max-w-full items-center rounded-md bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 underline-offset-2 transition hover:bg-zinc-200 hover:underline"
                         >
-                          <span className="truncate">{record.gmail}</span>
+                          <span className="min-w-0 truncate">{record.gmail}</span>
                         </a>
                       ) : (
                         <span className="text-zinc-400">N/A</span>
                       )}
                     </td>
-                    <td className="px-4 py-4 text-zinc-700">
+                    <td className="px-5 py-5 text-zinc-700">
                       <div className="flex flex-col gap-2">
                         {parseTransportations(record.transportations).map((transportation, index) => (
-                          <div key={`${transportation.type}-${index}`} className="rounded-md border border-zinc-200 bg-white p-2">
-                            <span className="mb-1 inline-flex rounded bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-800">
+                          <div key={`${transportation.type}-${index}`} className="rounded-lg border border-zinc-200/80 bg-white p-2.5 shadow-sm shadow-zinc-950/[0.02]">
+                            <span className="mb-1 inline-flex rounded-md bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-800">
                               {transportation.type}
                             </span>
-                            <p className="line-clamp-3 text-xs leading-5 text-zinc-600">{transportation.description}</p>
+                            <p className="line-clamp-3 break-words text-xs leading-5 text-zinc-600">{transportation.description}</p>
                           </div>
                         ))}
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-zinc-700">
-                      <p className="line-clamp-4 max-w-64 break-words leading-6">{record.about}</p>
+                    <td className="px-5 py-5 text-sm leading-6 text-zinc-600">
+                      <p className="line-clamp-4 max-w-64 break-words">{record.about}</p>
                     </td>
-                    <td className="px-4 py-4">
-                      <span className="inline-flex max-w-52 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                    <td className="px-5 py-5">
+                      <span className="inline-flex max-w-full rounded-md bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800">
                         <span className="truncate">{Array.isArray(record.image_src) ? record.image_src.join(", ") : record.image_src}</span>
                       </span>
                     </td>
-                    <td className="px-4 py-4">
+                    <td className="px-5 py-5">
                       {record.iframe_link ? (
-                        <span className="inline-flex max-w-52 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                        <span className="inline-flex max-w-full rounded-md bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700">
                           <span className="truncate">{record.iframe_link}</span>
                         </span>
                       ) : (
                         <span className="text-zinc-400">N/A</span>
                       )}
                     </td>
-                    <td className={`sticky right-0 z-20 px-3 py-4 shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.8)] ${index % 2 === 0 ? "bg-white" : "bg-zinc-50"}`}>
-                      <div className="flex flex-nowrap justify-end gap-2">
+                    <td className={`sticky right-0 z-20 px-4 py-5 shadow-[-10px_0_18px_-16px_rgba(15,23,42,0.9)] group-hover:bg-teal-50/70 ${index % 2 === 0 ? "bg-white" : "bg-zinc-50"}`}>
+                      <div className="flex flex-nowrap justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={(event) => {
                             event.stopPropagation();
                             setSelectedRecord(record);
                           }}
-                          className="h-9 rounded-md border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                          className="h-9 min-w-[3.25rem] rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-semibold text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
                         >
                           View
                         </button>
@@ -793,7 +794,7 @@ export default function ResourceManager({
                             event.stopPropagation();
                             openEditForm(record);
                           }}
-                          className="h-9 rounded-md border border-zinc-300 px-3 text-xs font-semibold text-zinc-700 transition hover:bg-white"
+                          className="h-9 min-w-[3.25rem] rounded-lg border border-teal-200 bg-teal-50 px-2.5 text-xs font-semibold text-teal-800 transition hover:border-teal-300 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
                         >
                           Edit
                         </button>
@@ -804,7 +805,7 @@ export default function ResourceManager({
                             setFeedback("");
                             setPendingDelete(record);
                           }}
-                          className="h-9 rounded-md bg-red-600 px-3 text-xs font-semibold text-white transition hover:bg-red-700"
+                          className="h-9 min-w-[3.5rem] rounded-lg bg-red-600 px-2.5 text-xs font-semibold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1"
                         >
                           Delete
                         </button>
