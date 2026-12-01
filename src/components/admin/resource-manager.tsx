@@ -1,7 +1,7 @@
 "use client";
 import { Fetch_to } from "@/utilities";
 import json_route from "@/config/json_route.json";
-import { FormEvent, useEffect, useState, useRef } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import SideBar from "./sidebar";
 
 type Transportation = {
@@ -21,7 +21,7 @@ type ResourceRecord = {
   products_and_services?: string;
   information?: string;
   accommodations_and_services?: string;
-  image_src: string;
+  image_src: string | string[] | null;
   iframe_link: string;
 };
 
@@ -109,13 +109,14 @@ export default function ResourceManager({
   const [editingRecord, setEditingRecord] = useState<ResourceRecord | null>(null);
   const [form, setForm] = useState<ResourceForm>(emptyResourceForm);
   const [pendingDelete, setPendingDelete] = useState<ResourceRecord | null>(null);
-  const [lastDeletedRecord, setLastDeletedRecord] = useState<ResourceRecord | null>(null);
-  const deleteTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [feedback, setFeedback] = useState("");
   const [refresh, setRefresh] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const openEditForm = (record: ResourceRecord) => {
+    setFeedback("");
     setForm({
       name: record.name,
       locations: record.locations,
@@ -129,7 +130,7 @@ export default function ResourceManager({
       products_and_services: record.products_and_services ?? "",
       information: record.information ?? "",
       accommodations_and_services: record.accommodations_and_services ?? "",
-      image_src: record.image_src,
+      image_src: Array.isArray(record.image_src) ? record.image_src.join(", ") : record.image_src ?? "",
       iframe_link: record.iframe_link,
     });
     setEditingRecord(record);
@@ -198,14 +199,17 @@ export default function ResourceManager({
     if (editingRecord === null) return;
 
     setIsSaving(true);
+    setFeedback("");
 
     try {
       const {
         products_and_services,
         information,
         accommodations_and_services,
+        image_src: _imageSrc,
         ...baseFields
       } = form;
+      void _imageSrc;
       const response = await Fetch_to(json_route.admin.update_location, {
         id: editingRecord.id,
         category: title,
@@ -219,87 +223,55 @@ export default function ResourceManager({
       });
 
       if (!response.success) {
-        console.error("Update failed: ", response.message);
+        setFeedback(`Update failed: ${response.message ?? "Please try again."}`);
         return;
       }
 
       setRecords((currentRecords) =>
         currentRecords.map((record) =>
-          record.id === editingRecord.id ? { ...record, ...form } : record
+          record.id === editingRecord.id ? { ...record, ...form, image_src: record.image_src } : record
         )
       );
 
       setSelectedRecord((currentRecord) =>
-        currentRecord?.id === editingRecord.id ? { ...currentRecord, ...form } : currentRecord
+        currentRecord?.id === editingRecord.id ? { ...currentRecord, ...form, image_src: currentRecord.image_src } : currentRecord
       );
 
       closeEditForm();
+      setFeedback(`${singularName} updated successfully.`);
+    } catch {
+      setFeedback(`Unable to update this ${singularName.toLowerCase()}. Please try again.`);
     } finally {
       setIsSaving(false);
-      setRefresh(!refresh);
+      setRefresh((current) => !current);
     }
   };
 
-  const confirmDeleteRecord = () => {
+  const confirmDeleteRecord = async () => {
     if (pendingDelete === null) {
       return;
     }
 
     const recordToDelete = pendingDelete;
 
-    setRecords((currentRecords) => currentRecords.filter((record) => record.id !== recordToDelete.id));
-    setLastDeletedRecord(recordToDelete);
-    setPendingDelete(null);
-
-    // give the user a window to undo before it's actually deleted from the DB
-    deleteTimeoutRef.current = setTimeout(() => {
-      DeleteCompletely(recordToDelete);
-    }, 5000);
-  };
-
-  const undoDelete = () => {
-    if (lastDeletedRecord === null) {
-      return;
-    }
-
-    if (deleteTimeoutRef.current) {
-      clearTimeout(deleteTimeoutRef.current);
-      deleteTimeoutRef.current = null;
-    }
-
-    setRecords((currentRecords) => {
-      const restoredRecords = [...currentRecords, lastDeletedRecord];
-      return restoredRecords.sort((firstRecord, secondRecord) => firstRecord.id - secondRecord.id);
-    });
-    setLastDeletedRecord(null);
-  };
-
-  const DeleteCompletely = async (record: ResourceRecord) => {
-    const response = await Fetch_to(json_route.admin.delete_location, {
-      id: record.id,
-      category: title,
-    });
-
-    if (!response.success) {
-      console.error("Delete failed: ", response.message);
-      // put it back in the UI since the backend delete failed
-      setRecords((currentRecords) => {
-        const restoredRecords = [...currentRecords, record];
-        return restoredRecords.sort((a, b) => a.id - b.id);
-      });
-    }
-
-    setLastDeletedRecord((current) => (current?.id === record.id ? null : current));
-  };
-
-  useEffect(() => {
-    return () => {
-      if (deleteTimeoutRef.current) {
-        clearTimeout(deleteTimeoutRef.current);
+    setIsDeleting(true);
+    setFeedback("");
+    try {
+      const response = await Fetch_to(json_route.admin.delete_location, { id: recordToDelete.id, category: title });
+      if (!response.success) {
+        setFeedback(`Delete failed: ${response.message ?? "Please try again."}`);
+        return;
       }
-    };
-  }, []);
-
+      setRecords((currentRecords) => currentRecords.filter((record) => record.id !== recordToDelete.id));
+      setPendingDelete(null);
+      if (selectedRecord?.id === recordToDelete.id) setSelectedRecord(null);
+      setFeedback(`${singularName} deleted.`);
+    } catch {
+      setFeedback(`Unable to delete this ${singularName.toLowerCase()}. Please try again.`);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   useEffect(() => {
     async function Retrieve() {
@@ -346,8 +318,8 @@ export default function ResourceManager({
               <h2 className="text-lg font-semibold text-zinc-950">Delete record?</h2>
               <p className="mt-2 text-sm leading-6 text-zinc-600">
                 Are you sure you want to delete <span className="font-semibold text-zinc-950">{pendingDelete.name}</span>?
-                You can undo this after deleting.
               </p>
+              {feedback ? <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{feedback}</p> : null}
 
               <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <button
@@ -360,29 +332,17 @@ export default function ResourceManager({
                 <button
                   type="button"
                   onClick={confirmDeleteRecord}
-                  className="h-11 rounded-md bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700"
+                  disabled={isDeleting}
+                  className="h-11 rounded-md bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
                 >
-                  Confirm Delete
+                  {isDeleting ? "Deleting…" : "Confirm Delete"}
                 </button>
               </div>
             </div>
           </div>
         ) : null}
 
-        {lastDeletedRecord ? (
-          <div className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
-            <span>
-              Deleted <span className="font-semibold">{lastDeletedRecord.name}</span>.
-            </span>
-            <button
-              type="button"
-              onClick={undoDelete}
-              className="h-9 rounded-md bg-amber-600 px-4 text-sm font-semibold text-white transition hover:bg-amber-700"
-            >
-              Undo
-            </button>
-          </div>
-        ) : null}
+        {feedback ? <p role="status" className="rounded-md border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">{feedback}</p> : null}
 
         {editingRecord ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 px-4 py-6">
@@ -558,9 +518,9 @@ export default function ResourceManager({
               <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 sm:col-span-2">
                 Image Source
                 <input
+                  readOnly
                   value={form.image_src}
-                  onChange={(event) => updateField("image_src", event.target.value)}
-                  className="h-11 rounded-md border border-zinc-300 px-3 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                  className="h-11 rounded-md border border-zinc-300 bg-zinc-50 px-3 text-sm text-zinc-700"
                   placeholder="Image path or filename"
                 />
               </label>
@@ -576,6 +536,7 @@ export default function ResourceManager({
               </label>
 
               <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end lg:col-span-3">
+                {feedback ? <p role="alert" className="self-center text-sm text-red-700 sm:mr-auto">{feedback}</p> : null}
                 <button
                   type="button"
                   onClick={closeEditForm}
@@ -585,7 +546,8 @@ export default function ResourceManager({
                 </button>
                 <button
                   type="submit"
-                  className="h-11 rounded-md bg-teal-700 px-5 text-sm font-semibold text-white transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2"
+                  disabled={isSaving}
+                  className="h-11 rounded-md bg-teal-700 px-5 text-sm font-semibold text-white transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:opacity-50"
                 >
                   {isSaving ? "Saving..." : "Save Changes"}
                 </button>
@@ -681,7 +643,7 @@ export default function ResourceManager({
                   </div>
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Image</h3>
-                    <p className="mt-1 break-words text-sm text-zinc-700">{selectedRecord.image_src || "N/A"}</p>
+                    <p className="mt-1 break-words text-sm text-zinc-700">{Array.isArray(selectedRecord.image_src) ? selectedRecord.image_src.join(", ") || "N/A" : selectedRecord.image_src || "N/A"}</p>
                   </div>
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Map</h3>
@@ -716,7 +678,7 @@ export default function ResourceManager({
             </div>
           </div>
 
-          <div className="scrollbar-hidden overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-[1370px] border-collapse text-left text-sm">
               <thead className="bg-zinc-950 text-xs font-semibold uppercase tracking-wide text-white">
                 <tr>
@@ -728,7 +690,7 @@ export default function ResourceManager({
                   <th className="w-80 px-4 py-3">About</th>
                   <th className="w-56 px-4 py-3">Image</th>
                   <th className="w-56 px-4 py-3">Map</th>
-                  <th className="w-40 px-4 py-3 text-right">Actions</th>
+                  <th className="sticky right-0 z-20 w-52 min-w-52 bg-zinc-950 px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
@@ -801,7 +763,7 @@ export default function ResourceManager({
                     </td>
                     <td className="px-4 py-4">
                       <span className="inline-flex max-w-52 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
-                        <span className="truncate">{record.image_src}</span>
+                        <span className="truncate">{Array.isArray(record.image_src) ? record.image_src.join(", ") : record.image_src}</span>
                       </span>
                     </td>
                     <td className="px-4 py-4">
@@ -813,8 +775,18 @@ export default function ResourceManager({
                         <span className="text-zinc-400">N/A</span>
                       )}
                     </td>
-                    <td className="px-4 py-4">
+                    <td className="sticky right-0 z-10 bg-inherit px-4 py-4 shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.6)]">
                       <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setSelectedRecord(record);
+                          }}
+                          className="h-9 rounded-md border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                        >
+                          View
+                        </button>
                         <button
                           type="button"
                           onClick={(event) => {
@@ -827,8 +799,9 @@ export default function ResourceManager({
                         </button>
                         <button
                           type="button"
-                          onClick={async(event) => {
+                          onClick={(event) => {
                             event.stopPropagation();
+                            setFeedback("");
                             setPendingDelete(record);
                           }}
                           className="h-9 rounded-md bg-red-600 px-3 text-xs font-semibold text-white transition hover:bg-red-700"
