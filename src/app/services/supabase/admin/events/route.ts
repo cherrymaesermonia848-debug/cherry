@@ -20,6 +20,7 @@ const categoryTableMap: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
+  let id: number | null = null;
   let locations_type: string;
   let selected_location_id: number;
   let description: string;
@@ -28,6 +29,8 @@ export async function POST(req: NextRequest) {
 
   if (req.headers.get("content-type")?.includes("multipart/form-data")) {
     const form = await req.formData();
+    const recordId = form.get("id");
+    id = recordId ? Number(recordId) : null;
     locations_type = String(form.get("locations_type") ?? "");
     selected_location_id = Number(form.get("selected_location_id"));
     description = String(form.get("description") ?? "");
@@ -35,7 +38,9 @@ export async function POST(req: NextRequest) {
     const uploaded = form.get("file");
     image = uploaded instanceof File && uploaded.size > 0 ? uploaded : null;
   } else {
-    ({ locations_type, selected_location_id, description, date } = await req.json());
+    const payload = await req.json();
+    id = payload.id !== undefined && payload.id !== null && payload.id !== "" ? Number(payload.id) : null;
+    ({ locations_type, selected_location_id, description, date } = payload);
   }
 
   const table = categoryTableMap[locations_type];
@@ -55,6 +60,9 @@ export async function POST(req: NextRequest) {
 
   if (!date) {
     return NextResponse.json({ success: false, error: "Missing date" }, { status: 400 });
+  }
+  if (id !== null && (!Number.isInteger(id) || id <= 0)) {
+    return NextResponse.json({ success: false, error: "Invalid event id" }, { status: 400 });
   }
 
   try {
@@ -93,6 +101,25 @@ export async function POST(req: NextRequest) {
       date,
     };
     if (imageUrl) eventRecord.image_src = imageUrl;
+
+    if (id !== null) {
+      const clearedLocationRefs = Object.fromEntries(
+        Object.values(categoryColumnMap).map((column) => [column, null]),
+      );
+      const { data, error } = await supabaseServer
+        .from("event")
+        .update({ ...clearedLocationRefs, ...eventRecord })
+        .eq("id", id)
+        .select()
+        .single();
+
+      if (error) {
+        console.error("Supabase Event Update Error: ", error);
+        return NextResponse.json({ success: false, error: "Unable to update event" }, { status: 500 });
+      }
+
+      return NextResponse.json({ success: true, message: data }, { status: 200 });
+    }
 
     const { data, error } = await supabaseServer
       .from("event")

@@ -20,7 +20,7 @@ const categoryTableMap: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
-  const { locations_type, selected_location_id, description } = await req.json();
+  const { id, locations_type, selected_location_id, description } = await req.json();
 
   const table = categoryTableMap[locations_type];
   const fkColumn = categoryColumnMap[locations_type];
@@ -47,6 +47,25 @@ export async function POST(req: NextRequest) {
     if (locationError || !locationRow) {
       console.error("Supabase Location Lookup Error: ", locationError);
       return NextResponse.json({ success: false, error: "Selected location not found" }, { status: 404 });
+    }
+
+    if (id !== undefined && id !== null) {
+      const clearedLocationRefs = Object.fromEntries(
+        Object.values(categoryColumnMap).map((column) => [column, null]),
+      );
+      const { data, error } = await supabaseServer
+        .from("news")
+        .update({ ...clearedLocationRefs, locations_type, located_in: locationRow.name, description, [fkColumn]: selected_location_id })
+        .eq("id", id)
+        .select()
+        .single();
+
+      if (error) {
+        console.error("Supabase News Update Error: ", error);
+        return NextResponse.json({ success: false, error: "Unable to update news record" }, { status: 500 });
+      }
+
+      return NextResponse.json({ success: true, message: data }, { status: 200 });
     }
 
     const { data, error } = await supabaseServer
