@@ -578,7 +578,7 @@ export default function ResourceManager({
                 <div className="grid gap-4">
                   <div>
                     <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">About</h3>
-                    <p className="mt-2 rounded-md border border-zinc-200 bg-zinc-50 p-4 text-sm leading-6 text-zinc-700">
+                    <p className="mt-2 break-words rounded-md border border-zinc-200 bg-zinc-50 p-4 text-sm leading-6 text-zinc-700">
                       {selectedRecord.about || "N/A"}
                     </p>
                   </div>
@@ -657,7 +657,7 @@ export default function ResourceManager({
 
         
 
-        <div className="overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm">
+        <div className="min-w-0 max-w-full rounded-lg border border-zinc-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 border-b border-zinc-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-zinc-950">{singularName} Records</h2>
@@ -678,19 +678,19 @@ export default function ResourceManager({
             </div>
           </div>
 
-          <div className="overflow-x-auto overscroll-x-contain">
-            <table className="w-full min-w-[1370px] border-collapse text-left text-sm">
+          <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-b-lg">
+            <table className="w-full min-w-[1370px] table-fixed border-separate border-spacing-0 text-left text-sm">
               <thead className="bg-zinc-950 text-xs font-semibold uppercase tracking-wide text-white">
                 <tr>
-                  <th className="w-44 px-4 py-3">Name</th>
-                  <th className="w-52 px-4 py-3">Locations</th>
-                  <th className="w-56 px-4 py-3">Facebook</th>
-                  <th className="w-52 px-4 py-3">Gmail</th>
-                  <th className="w-80 px-4 py-3">Transportations</th>
-                  <th className="w-80 px-4 py-3">About</th>
-                  <th className="w-56 px-4 py-3">Image</th>
-                  <th className="w-56 px-4 py-3">Map</th>
-                  <th className="sticky right-0 z-20 w-52 min-w-52 bg-zinc-950 px-4 py-3 text-right">Actions</th>
+                  <th className="w-40 px-4 py-3">Name</th>
+                  <th className="w-44 px-4 py-3">Locations</th>
+                  <th className="w-48 px-4 py-3">Facebook</th>
+                  <th className="w-44 px-4 py-3">Gmail</th>
+                  <th className="w-56 px-4 py-3">Transportations</th>
+                  <th className="w-64 px-4 py-3">About</th>
+                  <th className="w-44 px-4 py-3">Image</th>
+                  <th className="w-44 px-4 py-3">Map</th>
+                  <th className="sticky right-0 z-30 w-52 min-w-52 bg-zinc-950 px-4 py-3 text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.8)]">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
@@ -707,7 +707,7 @@ export default function ResourceManager({
                       ))}
                     </tr>
                   ))
-                  : filteredRecords.map((record) => (
+                  : filteredRecords.map((record, index) => (
                   <tr
                     key={record.id}
                     onClick={() => setSelectedRecord(record)}
@@ -759,7 +759,7 @@ export default function ResourceManager({
                       </div>
                     </td>
                     <td className="px-4 py-4 text-zinc-700">
-                      <p className="line-clamp-4 leading-6">{record.about}</p>
+                      <p className="line-clamp-4 max-w-64 break-words leading-6">{record.about}</p>
                     </td>
                     <td className="px-4 py-4">
                       <span className="inline-flex max-w-52 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
@@ -775,8 +775,8 @@ export default function ResourceManager({
                         <span className="text-zinc-400">N/A</span>
                       )}
                     </td>
-                    <td className="sticky right-0 z-10 bg-inherit px-4 py-4 shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.6)]">
-                      <div className="flex justify-end gap-2">
+                    <td className={`sticky right-0 z-20 px-3 py-4 shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.8)] ${index % 2 === 0 ? "bg-white" : "bg-zinc-50"}`}>
+                      <div className="flex flex-nowrap justify-end gap-2">
                         <button
                           type="button"
                           onClick={(event) => {
