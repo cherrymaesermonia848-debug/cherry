@@ -1104,12 +1104,54 @@ export default function Home() {
           </div>
         </section>
       ) : (
-        <section id={id} className="border-b border-[#e8e8e8] px-5 py-16 text-center lg:px-20" key={id}>
-          <div className="mx-auto max-w-4xl">
-            <h2 className="text-3xl font-black uppercase text-[#0b6d36]">{title}</h2>
-            <p className="mt-4 whitespace-pre-line text-lg leading-8 text-[#666666]">{text}</p>
-          </div>
-        </section>
+        id === "about" || id === "history" || id === "culture" ? (
+          <section id={id} className="border-b border-[#e8e8e8] px-5 py-12 sm:py-16 lg:px-12 lg:py-20" key={id}>
+            {(() => {
+              const image = id === "about"
+                ? "/pontevedra-welcome-banner.png"
+                : id === "history"
+                  ? heritageDestinations[0]?.images[0] || galleryImages[0]?.image_link || "/pontevedra-welcome-banner.png"
+                  : featuredFestival?.image_url || galleryImages[1]?.image_link || galleryImages[0]?.image_link || "/pontevedra-welcome-banner.png";
+              const imageAlt = id === "about"
+                ? "Municipality of Pontevedra building"
+                : id === "history"
+                  ? "Pontevedra heritage site"
+                  : "Pontevedra festival and community culture";
+              const imageFirst = id !== "history";
+
+              return (
+                <div className="mx-auto grid max-w-7xl items-center gap-8 md:gap-12 lg:grid-cols-2 lg:gap-16">
+                  <div className={`group relative min-w-0 ${imageFirst ? "lg:order-1" : "lg:order-2"}`}>
+                    <div aria-hidden="true" className="absolute -inset-2 rounded-[2rem] border border-[#c9a64c]/60 transition-transform duration-500 group-hover:rotate-1 sm:-inset-3" />
+                    <div className="relative h-[250px] overflow-hidden rounded-[1.5rem] bg-[#e8e6d8] shadow-[0_18px_50px_-24px_rgba(21,55,37,.45)] sm:h-[350px] lg:h-[430px]">
+                      <img src={image} alt={imageAlt} className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" />
+                      <div aria-hidden="true" className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/30" />
+                    </div>
+                    <span aria-hidden="true" className="absolute -bottom-4 -left-3 size-10 rounded-full border-[5px] border-[#f7f7f3] bg-[#0b6d36] sm:-bottom-5 sm:-left-5 sm:size-14" />
+                  </div>
+                  <div className={`min-w-0 ${imageFirst ? "lg:order-2" : "lg:order-1"}`}>
+                    <div className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[.28em] text-[#183d2a] sm:text-sm">
+                      <span aria-hidden="true" className="h-px w-8 bg-[#c99b32] sm:w-12" />
+                      {id === "about" ? "About" : id === "history" ? "Our Heritage" : "Culture &"}
+                      <span aria-hidden="true" className="h-px w-8 bg-[#c99b32] sm:w-12" />
+                    </div>
+                    <h2 className="font-serif text-4xl font-semibold leading-[1.04] tracking-tight text-[#17432d] sm:text-5xl lg:text-6xl">
+                      {id === "about" ? "Pontevedra" : id === "culture" ? "Lifestyle" : title}
+                    </h2>
+                    <p className="mt-5 whitespace-pre-line text-base leading-7 text-[#424b44] sm:mt-6 sm:text-lg sm:leading-8">{text}</p>
+                  </div>
+                </div>
+              );
+            })()}
+          </section>
+        ) : (
+          <section id={id} className="border-b border-[#e8e8e8] px-5 py-16 text-center lg:px-20" key={id}>
+            <div className="mx-auto max-w-4xl">
+              <h2 className="text-3xl font-black uppercase text-[#0b6d36]">{title}</h2>
+              <p className="mt-4 whitespace-pre-line text-lg leading-8 text-[#666666]">{text}</p>
+            </div>
+          </section>
+        )
       ))}
 
       <section id="explore" className="relative isolate flex min-h-[calc(100svh-7rem)] overflow-hidden bg-[#10281d] px-5 py-14 text-white sm:px-8 lg:min-h-[min(820px,calc(100svh-7rem))] lg:items-center lg:px-16">
