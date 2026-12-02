@@ -319,6 +319,7 @@ export default function Home() {
   const [placeIndex, setPlaceIndex] = useState(0);
   const [now, setNow] = useState<Date | null>(null);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+  const [expandedInfoSections, setExpandedInfoSections] = useState<Record<string, boolean>>({});
   const [expandedDestinationText, setExpandedDestinationText] = useState<Record<string, boolean>>({});
   const [selectedDestination, setSelectedDestination] = useState<SelectedDestination | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -1105,7 +1106,7 @@ export default function Home() {
         </section>
       ) : (
         id === "about" || id === "history" || id === "culture" ? (
-          <section id={id} className="border-b border-[#e8e8e8] px-5 py-12 sm:py-16 lg:px-12 lg:py-20" key={id}>
+          <section id={id} className="border-b border-[#e8e8e8] px-5 py-16 sm:px-8 sm:py-20 lg:px-16 lg:py-24" key={id}>
             {(() => {
               const image = id === "about"
                 ? "/pontevedra-welcome-banner.png"
@@ -1118,12 +1119,15 @@ export default function Home() {
                   ? "Pontevedra heritage site"
                   : "Pontevedra festival and community culture";
               const imageFirst = id !== "history";
+              const isTextExpanded = expandedInfoSections[id] ?? false;
+              const previewLength = id === "about" ? 260 : id === "history" ? 420 : 72;
+              const hasMoreText = text.length > previewLength;
 
               return (
-                <div className="mx-auto grid max-w-7xl items-center gap-8 md:gap-12 lg:grid-cols-2 lg:gap-16">
+                <div className="mx-auto grid w-full max-w-[1500px] items-center gap-10 md:gap-12 lg:grid-cols-2 lg:gap-16">
                   <div className={`group relative min-w-0 ${imageFirst ? "lg:order-1" : "lg:order-2"}`}>
                     <div aria-hidden="true" className="absolute -inset-2 rounded-[2rem] border border-[#c9a64c]/60 transition-transform duration-500 group-hover:rotate-1 sm:-inset-3" />
-                    <div className="relative h-[250px] overflow-hidden rounded-[1.5rem] bg-[#e8e6d8] shadow-[0_18px_50px_-24px_rgba(21,55,37,.45)] sm:h-[350px] lg:h-[430px]">
+                    <div className="relative h-[300px] overflow-hidden rounded-[1.5rem] bg-[#e8e6d8] shadow-[0_18px_50px_-24px_rgba(21,55,37,.45)] sm:h-[420px] lg:h-[min(58vh,620px)]">
                       <img src={image} alt={imageAlt} className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" />
                       <div aria-hidden="true" className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/30" />
                     </div>
@@ -1138,7 +1142,20 @@ export default function Home() {
                     <h2 className="font-serif text-4xl font-semibold leading-[1.04] tracking-tight text-[#17432d] sm:text-5xl lg:text-6xl">
                       {id === "about" ? "Pontevedra" : id === "culture" ? "Lifestyle" : title}
                     </h2>
-                    <p className="mt-5 whitespace-pre-line text-base leading-7 text-[#424b44] sm:mt-6 sm:text-lg sm:leading-8">{text}</p>
+                    <p id={`${id}-description`} className="mt-5 whitespace-pre-line text-base leading-7 text-[#424b44] sm:mt-6 sm:text-lg sm:leading-8">
+                      {isTextExpanded || !hasMoreText ? text : `${text.slice(0, previewLength).trimEnd()}…`}
+                    </p>
+                    {hasMoreText ? (
+                      <button
+                        type="button"
+                        onClick={() => setExpandedInfoSections((current) => ({ ...current, [id]: !current[id] }))}
+                        className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#0b6d36] transition-colors hover:text-[#07552a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0b6d36]"
+                        aria-expanded={isTextExpanded}
+                        aria-controls={`${id}-description`}
+                      >
+                        {isTextExpanded ? "See Less" : "See More"}
+                      </button>
+                    ) : null}
                   </div>
                 </div>
               );
