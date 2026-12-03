@@ -2,6 +2,49 @@ import { Children, cloneElement, isValidElement, type ReactNode, useEffect, useS
 
 export type Language = "en" | "fil";
 
+export type CultureSectionContent = {
+  introduction: string;
+  topicsHeading: string;
+  topics: { title: string; text: string }[];
+  closingHeading: string;
+  closing: string;
+};
+
+const cultureSectionContent: Record<Language, CultureSectionContent> = {
+  en: {
+    introduction: "Discover the cultural heritage and traditional way of life of Pontevedra, Negros Occidental, shaped by its colonial past, agricultural development, and close-knit communities. From its early settlement of Marayo to its growth as an agricultural municipality, Pontevedra's identity reflects a history of faith, hard work, education, and cooperation.\n\nIts extensive sugarcane plantations, historic haciendas, religious institutions, and upland communities have played an important role in shaping the lives of its people. Today, Pontevedra continues to carry the legacy of its history through its agricultural traditions, community values, and connection to the land.",
+    topicsHeading: "Cultural Heritage and Traditions",
+    topics: [
+      { title: "Agricultural Heritage", text: "Pontevedra's history is closely connected to sugarcane farming and the growth of haciendas. The expansion of the sugar industry and the operation of iron steam mills helped shape the municipality's agricultural economy and the livelihoods of its communities." },
+      { title: "Religious Heritage", text: "Religious institutions played an important role in Pontevedra's early development. From visitas and missions to the establishment of a parish, faith and church-centered communities became part of the town's historical and cultural identity." },
+      { title: "Community & Daily Life", text: "Pontevedra's lowland and upland communities have been shaped by agriculture, shared land, and local livelihoods. The history of the Legua Communal reflects the importance of land and community relationships in the lives of residents." },
+      { title: "Local Identity & Traditions", text: "Pontevedra's identity developed through its changing settlements, from Marayo to the municipality known today. Its history reflects the experiences of different communities, including the Mampunay communities in the uplands, and the continuing development of the town." },
+      { title: "Education & Progress", text: "Education became an important part of Pontevedra's development, including the establishment of St. Michael Academy in 1964. Schools and local institutions contributed to the growth and progress of the municipality." },
+      { title: "Industry & Livelihood", text: "Beyond farming, Pontevedra's development was supported by agricultural enterprises and industries, including the lime factory that began operating in 1969. These industries contributed to local economic activity and supported nearby sugar centrals." },
+    ],
+    closingHeading: "A Heritage That Continues",
+    closing: "Pontevedra's culture and lifestyle are rooted in its historical journey—from Spanish colonial settlements and agricultural expansion to local governance, education, and post-war development. Its heritage remains connected to the land, the experiences of its communities, and the traditions passed from one generation to the next.",
+  },
+  fil: {
+    introduction: "Tuklasin ang pamanang pangkultura at tradisyonal na pamumuhay sa Pontevedra, Negros Occidental, na hinubog ng kolonyal nitong nakaraan, pag-unlad ng agrikultura, at mga pamayanang nagkakaisa. Mula sa unang pamayanan ng Marayo hanggang sa paglago nito bilang bayang agrikultural, ipinakikita ng pagkakakilanlan ng Pontevedra ang kasaysayan ng pananampalataya, kasipagan, edukasyon, at pagtutulungan.\n\nMalaki ang naging papel ng malalawak na taniman ng tubo, mga makasaysayang asyenda, institusyong panrelihiyon, at mga pamayanang nasa kabundukan sa paghubog ng buhay ng mga mamamayan. Ipinagpapatuloy ngayon ng Pontevedra ang pamana ng kasaysayan nito sa pamamagitan ng mga tradisyong agrikultural, pagpapahalaga sa pamayanan, at ugnayan sa lupain.",
+    topicsHeading: "Pamanang Pangkultura at mga Tradisyon",
+    topics: [
+      { title: "Pamanang Agrikultural", text: "Malapit na nakaugnay ang kasaysayan ng Pontevedra sa pagtatanim ng tubo at paglago ng mga asyenda. Nakatulong ang paglawak ng industriya ng asukal at pagpapatakbo ng mga gilingan na pinatatakbo ng makinang-singaw at bakal sa paghubog ng ekonomiyang agrikultural ng bayan at kabuhayan ng mga pamayanan nito." },
+      { title: "Pamanang Panrelihiyon", text: "Mahalaga ang naging papel ng mga institusyong panrelihiyon sa maagang pag-unlad ng Pontevedra. Mula sa mga visita at misyon hanggang sa pagtatatag ng parokya, naging bahagi ng pagkakakilanlang pangkasaysayan at pangkultura ng bayan ang pananampalataya at mga pamayanang nakasentro sa simbahan." },
+      { title: "Pamayanan at Pang-araw-araw na Buhay", text: "Hinubog ng agrikultura, pinagsasaluhang lupain, at lokal na kabuhayan ang mga pamayanan sa kapatagan at kabundukan ng Pontevedra. Ipinakikita ng kasaysayan ng Legua Communal ang kahalagahan ng lupa at ugnayan ng pamayanan sa buhay ng mga residente." },
+      { title: "Lokal na Pagkakakilanlan at mga Tradisyon", text: "Umunlad ang pagkakakilanlan ng Pontevedra kasabay ng pagbabago ng mga pamayanan nito, mula Marayo hanggang sa bayang kilala ngayon. Sinasalamin ng kasaysayan nito ang mga karanasan ng iba't ibang pamayanan, kabilang ang mga Mampunay sa kabundukan, at ang patuloy na pag-unlad ng bayan." },
+      { title: "Edukasyon at Pag-unlad", text: "Naging mahalagang bahagi ng pag-unlad ng Pontevedra ang edukasyon, kabilang ang pagtatatag ng St. Michael Academy noong 1964. Nakatulong ang mga paaralan at lokal na institusyon sa pagsulong at paglago ng bayan." },
+      { title: "Industriya at Kabuhayan", text: "Bukod sa pagsasaka, sinuportahan din ng mga negosyong agrikultural at industriya ang pag-unlad ng Pontevedra, kabilang ang pagawaan ng apog na nagsimulang magpatakbo noong 1969. Nakatulong ang mga industriyang ito sa lokal na ekonomiya at nagsuplay sa mga kalapit na pagawaan ng asukal." },
+    ],
+    closingHeading: "Pamana na Patuloy na Nabubuhay",
+    closing: "Nakasandig sa makasaysayang paglalakbay ng Pontevedra ang kultura at pamumuhay nito—mula sa mga pamayanang Espanyol at paglawak ng agrikultura hanggang sa lokal na pamamahala, edukasyon, at pag-unlad matapos ang digmaan. Nananatiling kaugnay ng lupain, mga karanasan ng mga pamayanan, at mga tradisyong ipinapasa sa bawat salinlahi ang pamana nito.",
+  },
+};
+
+export function getCultureSectionContent(language: Language): CultureSectionContent {
+  return cultureSectionContent[language];
+}
+
 const infoSectionTranslations: Record<string, string> = {
   about: "Ang Pontevedra ay isang first-class na bayan sa ikaapat na distrito ng kongreso at nagsisilbing sentro ng agrikultura at industriyang pang-agrikultura sa Gitnang Negros. Nasa 122.8694° silangan at 10.754° hilaga ang mga koordinado nito. Apatnapung kilometro ang layo ng bayan mula sa Lungsod ng Bacolod, kung saan matatagpuan ang Kapitolyo ng Negros Occidental. Karaniwang umaabot nang humigit-kumulang isang oras ang biyahe mula sa Kapitolyo patungong Pontevedra.\nNapapaligiran ang bayan ng San Enrique at Lungsod ng La Carlota sa hilaga, Hinigaran sa timog, La Castellana sa silangan, at Kipot ng Guimaras sa kanluran.",
   history: "Nagsimula ang kasaysayan ng Pontevedra sa panahon ng pananakop ng mga Espanyol. Dumating ang mga Espanyol sa Pulo ng Negros, na noon ay kilala bilang Buglas, noong 1565. Hinati ang Negros sa walong encomienda at naitatag ang mga unang pamayanang Espanyol, kabilang ang Marayo. Dahil kakaunti ang mga pari, napasailalim ang Marayo sa ilang visita at parokya, kabilang ang Binalbagan, Tocgaguan (ngayo'y E.B. Magalona), Ilog, Hinigaran, at Bago.\nNoong 1848, napasailalim ang Negros sa mga paring Rekoleto at kalaunan ay naging lalawigang politiko-militar. Mabilis na lumawak ang industriya ng asukal at umunlad ang mga pamayanang agrikultural. Naging nagsasariling bayan ang Marayo at pinalitan ng pangalang Pontevedra sa ilalim ng patakarang reducción ng mga Espanyol, na nagtipon sa magkakahiwalay na pamayanan noong 1958. Nilabanan ito ng mga pamayanang Mampunay sa kabundukan. Mula 1868 hanggang 1870, higit pang umunlad ang mga institusyong panrelihiyon at pang-edukasyon, na may pagtatatag ng mga paaralan at pag-angat ng pamayanan mula visita tungo sa misyon at kalaunan ay parokya.\nPagsapit ng huling bahagi ng ika-19 na siglo, mayroon nang malalawak na taniman ng tubo, ilang asyenda, at labindalawang gilingan na pinatatakbo ng makinang-singaw at bakal. Noong 1895, itinalaga sa pamamagitan ng isang Royal Order ang humigit-kumulang 2,000 ektarya bilang bahagi ng Caja de Communidad, na nakilala kalaunan bilang Agricultural Colony of Antipolo. Nagwakas ang pamamahala ng mga Espanyol sa Pontevedra noong pag-aalsa sa Negros, Nobyembre 5, 1898.\nSa ilalim ng pamamahala ng mga Amerikano, pormal na itinatag ang Pontevedra bilang bayan noong Enero 31, 1901, alinsunod sa Philippine Commission Act No. 82. Nagpatuloy ang pag-unlad nito bilang pamayanang agrikultural, kasama ang unti-unting pagsulong ng pamahalaang lokal, edukasyon, at mga industriya. Naranasan din ng Pontevedra ang pananakop ng mga Hapones mula 1941 hanggang 1945; sumunod dito ang muling pagtatayo at pag-unlad matapos ang digmaan. Kabilang sa mahahalagang pangyayari ang pagtatatag ng St. Michael Academy noong 1964 at pagpapatakbo ng malaking pagawaan ng apog noong 1969, na nagsuplay sa mga pagawaan ng asukal sa Negros at mga karatig-lugar.\nMahalagang bahagi ng kasaysayang panlipunan at pang-ekonomiya ng Pontevedra ang Legua Communal. Nagmula ito sa Caja de Communidad at nagsilbing pinagsasaluhang lupang pansakahan ng mga parokyano. Sa paglipas ng panahon, dahil sa mga pagbabago sa pagmamay-ari ng lupa, namana o nakuha ng mga pribadong pamilya ang ilang bahagi nito. Naging kaugnay rin ang lugar ng mga gawaing pang-agrikultura, kabilang ang malaking taniman ng kape na itinatag ng pamilyang Uriarte noong 1947. Kalaunan, ginampanan ng pamahalaang bayan ang dating papel ng Simbahan sa pangangasiwa sa ilang bahagi ng lupang komunál at tinulungan ang mga umuupa na makamit ang pagmamay-ari sa pamamagitan ng hulugang bayad sa Land Bank of the Philippines. Saklaw ngayon ng Legua Communal ang mga upland barangay ng Burgos, Buenavista Rizal, Gomez, Mabini, at Zamora.\nHinubog ang pag-unlad ng Pontevedra ng kolonyal na kasaysayan nito, ekonomiyang agrikultural lalo na ang pagtatanim ng tubo, pabago-bagong sistema ng pagmamay-ari ng lupa, pamamahalang lokal, edukasyon, industriya, at patuloy na pag-unlad ng mga pamayanang nasa kapatagan at kabundukan.",
@@ -15,6 +58,7 @@ export function translateInfoSection(id: string, english: string, language: Lang
 
 const translations: Record<string, string> = {
   "Home": "Tahanan", "Welcome": "Maligayang pagdating", "Featured Destinations": "Mga Tampok na Destinasyon",
+  "Introduction": "Panimula",
   "Latest Events": "Pinakabagong mga Kaganapan", "About Us": "Tungkol sa Amin", "History": "Kasaysayan",
   "History of Pontevedra": "Kasaysayan ng Pontevedra", "Culture & Lifestyle": "Kultura at Pamumuhay",
   "Festivals": "Mga Pista", "Gallery": "Galerya", "Explore": "Mag-explore", "Beaches": "Mga Dalampasigan",

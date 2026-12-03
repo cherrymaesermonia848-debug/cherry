@@ -5,7 +5,7 @@ import json_route from "@/config/json_route.json";
 import { Fetch_to } from "@/utilities";
 import Image from "next/image";
 import AccessibilityWidget from "@/components/accessibility-widget";
-import { LanguageLocalizer, translateInfoSection, useLanguagePreference } from "@/lib/language";
+import { getCultureSectionContent, LanguageLocalizer, translateInfoSection, useLanguagePreference } from "@/lib/language";
 
 type Transportation = {
   type: string;
@@ -161,7 +161,7 @@ const places = [
 const infoSections = [
   ["about", "ABOUT PONTEVEDRA", "Pontevedra is a first (1st) Class municipality in the fourth (4th) congressional district, which serves as an agricultural and agro-industrial hub in Central Negros. The specific Global Positioning System (GPS) of the Municipality of Pontevedra is 122.8694°E (longitude) and 10.754°N (latitude). The town is forty kilometers (40 km) from Bacolod City where the Provincial Capitol of Negros Occidental is situated. The traveling time from Provincial Capitol to Pontevedra typically takes approximately one hour.\nFor the administrative boundaries, the municipality is bounded in the north by the Municipality of San Enrique and the City of La Carlota, in the south by Municipality of Hinigaran, in the east by the Municipality of La Castellana, and in the west by the Guimaras Strait."],
   ["history", "History of Pontevedra", "The history of Pontevedra is traced back from the Spanish colonial period, when the Spaniards arrived in Negros Island (known as Buglas), in 1565. Negros was divided into eight encomiendas, establishing the early Spanish settlements including Marayo. Due to the limited number of priests, Marayo was placed under the jurisdiction of several visitas and parishes, including Binalbagan, Tocgaguan (now E.B Magalona), Ilog, Hinigaran, and Bago.\nIn 1848, when Negros was placed under the Recollect Friars and later became a politico-military province. The sugar industry expanded rapidly. This expansion contributed to the growth of agricultural communities. Marayo became an autonomous town and was renamed Pontevedra through Spanish reducción policy which led to the consolidation of scattered settlements in 1958. The policy encountered resistance from the Mampunay communities in the uplands. Furthermore, from 1868 to 1870, Pontevedra’s religious and educational institutions developed further, including the establishment of schools and the elevation of the settlement from visita to mission and eventually to parish.\nBy the late nineteenth century, Pontevedra had developed extensive sugarcane plantations, several haciendas, and twelve iron steam mills. In 1895, approximately 2,000 hectares were designated through a Royal Order as part of the Caja de Communidad, which later became known as the Agricultural Colony of Antipolo. The Spanish rule in Pontevedra ended during the Negros uprising on November 5, 1898.\nUnder the American rule, Pontevedra was formally established as a municipality on January 31, 1901, pursuant to Philippine Commission Act No. 82. The municipality continued to develop as an agricultural community, while local government, education, and industries gradually progressed. Pontevedra was also affected by the Japanese occupation from 1941 to 1945, after which post-war reconstruction and development resumed. Among the notable developments were the establishment of St. Michael Academy in 1964 and the operation of a major lime factory in 1969, which supplied sugar centrals in Negros and nearby areas.\nA significant part of Pontevedra’s socio-economic history is the Legua Communal, which originated from the Caja de Communidad and served as a common agricultural area for parishioners. Over time, changes in land tenure resulted in portions of the land being inherited or acquired by private families. The area also became associated with agricultural enterprises, including a large coffee plantation established by the Uriarte family in 1947. Eventually, the municipal government assumed the role formerly held by the Church in administering portions of the communal lands and facilitated arrangements for occupant-lessees to acquire land through amortization with the Land Bank of the Philippines. Today, the Legua Communal encompasses the upland barangays of Burgos, Buenavista Rizal, Gomez, Mabini, and Zamora.\nOverall, Pontevedra’s development has been shaped by its colonial history, agricultural economy, particularly sugarcane production, changing land-tenure arrangements, local governance, education, industry, and the continuing development of its lowland and upland communities."],
-  ["culture", "Culture & Lifestyle","Experience warm community life, local traditions, food, festivals, and heritage routes."],
+  ["culture", "Culture & Lifestyle", "Experience warm community life, local traditions, food, festivals, and heritage routes.\n\nDiscover the rich cultural heritage and traditional way of life of Pontevedra, Negros Occidental. Shaped by its agricultural roots, Spanish colonial history, and strong community values, Pontevedra reflects a lifestyle built on hard work, faith, cooperation, and pride in its local identity.\n\nFrom its historic sugarcane fields to its close-knit communities, Pontevedra continues to preserve the traditions and experiences that define its people. Its culture tells a story of resilience, unity, and a deep connection to the land — a heritage that continues to inspire generations."],
   ["festival", "Festivals", "Celebrate Kasalag Festival and other events that bring Pontevedra culture to life."],
 ];
 
@@ -1202,7 +1202,21 @@ export default function Home() {
               const isTextExpanded = expandedInfoSections[id] ?? false;
               const isRevealed = revealedInfoSections[id] ?? false;
               const previewLength = id === "about" ? 260 : id === "history" ? 420 : 72;
-              const hasMoreText = text.length > previewLength;
+              const cultureContent = id === "culture" ? getCultureSectionContent(language) : null;
+              const cultureAdditionalText = cultureContent
+                ? [
+                    "Introduction",
+                    cultureContent.introduction,
+                    cultureContent.topicsHeading,
+                    ...cultureContent.topics.flatMap((topic, index) => [`${index + 1}. ${topic.title}`, topic.text]),
+                    cultureContent.closingHeading,
+                    cultureContent.closing,
+                  ].join("\n\n")
+                : "";
+              const displayText = id === "culture"
+                ? `${translateInfoSection(id, text, language)}\n\n${cultureAdditionalText}`
+                : text;
+              const hasMoreText = displayText.length > previewLength;
 
               return (
                 <div className="mx-auto grid w-full max-w-[1500px] items-center gap-10 md:gap-12 lg:grid-cols-2 lg:gap-16">
@@ -1225,7 +1239,7 @@ export default function Home() {
                       {id === "about" ? "Pontevedra" : id === "culture" ? "Lifestyle" : title}
                     </h2>
                     <p id={`${id}-description`} className="mt-5 whitespace-pre-line text-base leading-7 text-[#424b44] sm:mt-6 sm:text-lg sm:leading-8">
-                      {isTextExpanded || !hasMoreText ? text : `${text.slice(0, previewLength).trimEnd()}…`}
+                      {isTextExpanded || !hasMoreText ? displayText : `${displayText.slice(0, previewLength).trimEnd()}…`}
                     </p>
                     {id === "about" && isTextExpanded ? (
                       <div id="about-officials" className="mt-6 w-full min-w-0 overflow-hidden rounded-lg border border-[#d9e9de]">
