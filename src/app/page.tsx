@@ -322,7 +322,6 @@ export default function Home() {
   const [expandedInfoSections, setExpandedInfoSections] = useState<Record<string, boolean>>({});
   const [revealedInfoSections, setRevealedInfoSections] = useState<Record<string, boolean>>({});
   const animationRunRef = useRef<Record<string, number>>({});
-  const lastNavigationAnimationRef = useRef<Record<string, number>>({});
   const [expandedDestinationText, setExpandedDestinationText] = useState<Record<string, boolean>>({});
   const [selectedDestination, setSelectedDestination] = useState<SelectedDestination | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -348,9 +347,8 @@ export default function Home() {
     return () => { document.body.style.overflow = previousOverflow; };
   }, [isMobileMenuOpen]);
 
-  const triggerInfoAnimation = useCallback((id: string, fromNavigation = false) => {
+  const triggerInfoAnimation = useCallback((id: string) => {
     if (!["about", "history", "culture"].includes(id)) return;
-    if (fromNavigation) lastNavigationAnimationRef.current[id] = performance.now();
 
     const run = (animationRunRef.current[id] ?? 0) + 1;
     animationRunRef.current[id] = run;
@@ -370,8 +368,7 @@ export default function Home() {
   const handleInfoNavigation = useCallback((href: string) => {
     const id = href.startsWith("#") ? href.slice(1) : "";
     if (["about", "history", "culture"].includes(id)) {
-      lastNavigationAnimationRef.current[id] = performance.now();
-      requestAnimationFrame(() => triggerInfoAnimation(id, true));
+      triggerInfoAnimation(id);
     }
   }, [triggerInfoAnimation]);
 
@@ -387,16 +384,16 @@ export default function Home() {
       for (const entry of entries) {
         const id = (entry.target as HTMLElement).id;
         const wasVisible = visibility.get(id) ?? false;
-        visibility.set(id, entry.isIntersecting);
-        if (
-          entry.isIntersecting &&
-          !wasVisible &&
-          performance.now() - (lastNavigationAnimationRef.current[id] ?? 0) > 900
-        ) {
+        if (entry.isIntersecting && !wasVisible) {
+          visibility.set(id, true);
           triggerInfoAnimation(id);
+        } else if (!entry.isIntersecting && wasVisible) {
+          visibility.set(id, false);
+          animationRunRef.current[id] = (animationRunRef.current[id] ?? 0) + 1;
+          setRevealedInfoSections((current) => ({ ...current, [id]: false }));
         }
       }
-    }, { threshold: 0, rootMargin: "-8% 0px -8% 0px" });
+    }, { threshold: 0.01, rootMargin: "-8% 0px -8% 0px" });
 
     for (const id of sectionIds) {
       const section = document.getElementById(id);
@@ -1194,34 +1191,36 @@ export default function Home() {
                   <div className={`group relative min-w-0 ${imageFirst ? "lg:order-1" : "lg:order-2"}`}>
                     <div aria-hidden="true" className="absolute -inset-2 rounded-[2rem] border border-[#c9a64c]/60 transition-transform duration-500 group-hover:rotate-1 sm:-inset-3" />
                     <div className="relative h-[300px] overflow-hidden rounded-[1.5rem] bg-[#e8e6d8] shadow-[0_18px_50px_-24px_rgba(21,55,37,.45)] sm:h-[420px] lg:h-[min(58vh,620px)]">
-                      <img src={image} alt={imageAlt} className={`h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transform-none motion-reduce:transition-none ${isRevealed ? "translate-x-0 translate-y-0 scale-100" : "-translate-x-6 scale-[1.08]"} group-hover:scale-[1.035]`} />
+                      <img src={image} alt={imageAlt} className={`h-full w-full object-cover transition-[scale,opacity] duration-[1800ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transform-none motion-reduce:transition-none ${isRevealed ? "scale-100 opacity-100" : "scale-[1.35] opacity-0"}`} />
                       <div aria-hidden="true" className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/30" />
                     </div>
                     <span aria-hidden="true" className="absolute -bottom-4 -left-3 size-10 rounded-full border-[5px] border-[#f7f7f3] bg-[#0b6d36] sm:-bottom-5 sm:-left-5 sm:size-14" />
                   </div>
                   <div className={`min-w-0 ${imageFirst ? "lg:order-2" : "lg:order-1"}`}>
-                    <div className={`mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[.28em] text-[#183d2a] transition-[opacity,transform] duration-700 ease-out motion-reduce:translate-x-0 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none sm:text-sm ${isRevealed ? "translate-x-0 translate-y-0 opacity-100" : "translate-x-5 translate-y-5 opacity-0"}`}>
+                    <div className={`transition-[translate,opacity] duration-[1600ms] delay-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:translate-x-0 motion-reduce:opacity-100 motion-reduce:transition-none ${isRevealed ? "translate-x-0 opacity-100" : "translate-x-5 opacity-0"}`}>
+                    <div className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[.28em] text-[#183d2a] sm:text-sm">
                       <span aria-hidden="true" className="h-px w-8 bg-[#c99b32] sm:w-12" />
                       {id === "about" ? "About" : id === "history" ? "Our Heritage" : "Culture &"}
                       <span aria-hidden="true" className="h-px w-8 bg-[#c99b32] sm:w-12" />
                     </div>
-                    <h2 className={`font-serif text-4xl font-semibold leading-[1.04] tracking-tight text-[#17432d] transition-[opacity,transform] duration-700 ease-out delay-75 motion-reduce:translate-x-0 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none sm:text-5xl lg:text-6xl ${isRevealed ? "translate-x-0 translate-y-0 opacity-100" : "translate-x-5 translate-y-5 opacity-0"}`}>
+                    <h2 className="font-serif text-4xl font-semibold leading-[1.04] tracking-tight text-[#17432d] sm:text-5xl lg:text-6xl">
                       {id === "about" ? "Pontevedra" : id === "culture" ? "Lifestyle" : title}
                     </h2>
-                    <p id={`${id}-description`} className={`mt-5 whitespace-pre-line text-base leading-7 text-[#424b44] transition-[opacity,transform] duration-700 ease-out delay-150 motion-reduce:translate-x-0 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none sm:mt-6 sm:text-lg sm:leading-8 ${isRevealed ? "translate-x-0 translate-y-0 opacity-100" : "translate-x-5 translate-y-5 opacity-0"}`}>
+                    <p id={`${id}-description`} className="mt-5 whitespace-pre-line text-base leading-7 text-[#424b44] sm:mt-6 sm:text-lg sm:leading-8">
                       {isTextExpanded || !hasMoreText ? text : `${text.slice(0, previewLength).trimEnd()}…`}
                     </p>
                     {hasMoreText ? (
                       <button
                         type="button"
                         onClick={() => setExpandedInfoSections((current) => ({ ...current, [id]: !current[id] }))}
-                        className={`mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#0b6d36] transition-[opacity,transform,color] duration-700 ease-out delay-200 motion-reduce:translate-x-0 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none hover:text-[#07552a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0b6d36] ${isRevealed ? "translate-x-0 translate-y-0 opacity-100" : "translate-x-5 translate-y-5 opacity-0"}`}
+                        className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#0b6d36] transition-colors hover:text-[#07552a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0b6d36]"
                         aria-expanded={isTextExpanded}
                         aria-controls={`${id}-description`}
                       >
                         {isTextExpanded ? "See Less" : "See More"}
                       </button>
                     ) : null}
+                    </div>
                   </div>
                 </div>
               );
