@@ -1176,12 +1176,12 @@ export default function Home() {
               const image = id === "about"
                 ? "/pontevedra-welcome-banner.png"
                 : id === "history"
-                  ? heritageDestinations[0]?.images[0] || galleryImages[0]?.image_link || "/pontevedra-welcome-banner.png"
-                  : featuredFestival?.image_url || galleryImages[1]?.image_link || galleryImages[0]?.image_link || "/pontevedra-welcome-banner.png";
+                  ? "/images/pontevedra-municipal-hall.jpg"
+                  : "/images/pontevedra-culture-lifestyle.jpg";
               const imageAlt = id === "about"
                 ? "Municipality of Pontevedra building"
                 : id === "history"
-                  ? "Pontevedra heritage site"
+                  ? "Pontevedra Municipal Hall"
                   : "Pontevedra festival and community culture";
               const imageFirst = id !== "history";
               const isTextExpanded = expandedInfoSections[id] ?? false;
