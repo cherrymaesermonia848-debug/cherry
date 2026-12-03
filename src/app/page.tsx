@@ -165,6 +165,21 @@ const infoSections = [
   ["festival", "Festivals", "Celebrate Kasalag Festival and other events that bring Pontevedra culture to life."],
 ];
 
+const municipalOfficials = [
+  ["Municipal Mayor", "Joemar A. Alonso"],
+  ["Municipal Vice Mayor", "Ma. Silveria A. Gilbor"],
+  ["Sangguniang Bayan Member", "Giacomo Alonso"],
+  ["Sangguniang Bayan Member", "Cecilia Garita"],
+  ["Sangguniang Bayan Member", "Elmo Gavituya"],
+  ["Sangguniang Bayan Member", "Arnold Lamela"],
+  ["Sangguniang Bayan Member", "Armando Ea"],
+  ["Sangguniang Bayan Member", "Jonathan Bayona"],
+  ["Sangguniang Bayan Member", "Dan Perez"],
+  ["Sangguniang Bayan Member", "Jimmy Gavan"],
+  ["Liga ng mga Barangay President", "Edgar Siando"],
+  ["SK Federation President", "Remar Lascano"],
+];
+
 type NewsItem = {
   id: number;
   title: string;
@@ -1212,6 +1227,31 @@ export default function Home() {
                     <p id={`${id}-description`} className="mt-5 whitespace-pre-line text-base leading-7 text-[#424b44] sm:mt-6 sm:text-lg sm:leading-8">
                       {isTextExpanded || !hasMoreText ? text : `${text.slice(0, previewLength).trimEnd()}…`}
                     </p>
+                    {id === "about" && isTextExpanded ? (
+                      <div id="about-officials" className="mt-6 w-full min-w-0 overflow-hidden rounded-lg border border-[#d9e9de]">
+                        <table className="w-full table-fixed border-collapse text-left text-xs text-[#263b2f] sm:text-sm">
+                          <caption className="sr-only">Municipal officials of Pontevedra</caption>
+                          <colgroup>
+                            <col className="w-[62%]" />
+                            <col className="w-[38%]" />
+                          </colgroup>
+                          <thead className="bg-[#eaf4ed] text-[#17432d]">
+                            <tr>
+                              <th scope="col" className="px-3 py-2.5 font-bold sm:px-4">Position</th>
+                              <th scope="col" className="px-3 py-2.5 font-bold sm:px-4">Name</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {municipalOfficials.map(([position, name], index) => (
+                              <tr key={`${name}-${index}`} className="border-t border-[#e2ece5]">
+                                <td className="break-words px-3 py-2 sm:px-4">{position}</td>
+                                <td className="break-words px-3 py-2 sm:px-4">{name}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : null}
                     {hasMoreText ? (
                       <button
                         type="button"
