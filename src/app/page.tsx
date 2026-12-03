@@ -5,6 +5,7 @@ import json_route from "@/config/json_route.json";
 import { Fetch_to } from "@/utilities";
 import Image from "next/image";
 import AccessibilityWidget from "@/components/accessibility-widget";
+import { LanguageLocalizer, translateInfoSection, useLanguagePreference } from "@/lib/language";
 
 type Transportation = {
   type: string;
@@ -316,6 +317,7 @@ function FadeImage({
 }
 
 export default function Home() {
+  const [language, changeLanguage] = useLanguagePreference();
   const [placeIndex, setPlaceIndex] = useState(0);
   const [now, setNow] = useState<Date | null>(null);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
@@ -872,14 +874,15 @@ export default function Home() {
   };
 
   return (
+    <LanguageLocalizer language={language}>
     <main id="main-content" tabIndex={-1} className="min-h-screen bg-white text-[#2f2f2f]">
       <header className="sticky top-0 z-50 bg-[#0a7137] text-white shadow-sm">
         {/* Top nav bar - white, holds the menu, search, and mobile toggle */}
         <div className="border-b border-white/15 px-5 lg:px-10 xl:px-20">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 py-2 lg:flex-nowrap lg:gap-4 lg:py-1.5">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 py-2 lg:gap-4 lg:gap-y-2 lg:py-1.5">
             <a
               href="#home"
-              className="min-w-0 flex-1 truncate text-xs font-black uppercase tracking-wide text-white sm:text-sm lg:flex-none lg:text-base"
+              className="min-w-0 flex-1 truncate text-xs font-black uppercase tracking-wide text-white sm:text-sm lg:w-[240px] lg:flex-none lg:whitespace-normal lg:leading-tight lg:text-base"
               aria-label="Home"
             >
               TOURISM SMARTHERITAGE PONTEVEDRA
@@ -903,10 +906,10 @@ export default function Home() {
             <div
               className={`${
                 isMobileMenuOpen ? "flex" : "hidden"
-              } fixed inset-x-0 bottom-0 top-[3.75rem] z-[60] min-h-0 w-full min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#0a7137] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 [scrollbar-width:thin] lg:static lg:order-none lg:flex lg:h-auto lg:w-auto lg:flex-row lg:items-center lg:gap-6 lg:overflow-visible lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-0`}
+              } fixed inset-x-0 bottom-0 top-[3.75rem] z-[60] min-h-0 w-full min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#0a7137] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 [scrollbar-width:thin] lg:static lg:order-none lg:flex lg:min-w-0 lg:flex-1 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-x-3 lg:gap-y-2 lg:overflow-visible lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-0`}
               id="primary-navigation"
             >
-              <ul className="flex flex-col gap-1 text-[15px] text-white lg:flex-row lg:items-center lg:gap-1">
+              <ul className="flex flex-col gap-1 text-[15px] text-white lg:min-w-0 lg:flex-1 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-1">
                 {menuItems.map((item) => (
                   <li
                     className="group relative"
@@ -920,7 +923,7 @@ export default function Home() {
                         setIsMobileMenuOpen(false);
                       }}
                     >
-                      <span className="whitespace-nowrap">{item.label}</span>
+                      <span className="lg:max-w-[130px] lg:whitespace-normal lg:leading-tight">{item.label}</span>
                       <span className="text-[10px] leading-none text-[#0b6d36]">▾</span>
                     </a>
                     <ul className="grid border-l-4 border-white/30 bg-white/10 py-1 pl-2 lg:absolute lg:left-0 lg:top-full lg:z-40 lg:w-56 lg:border-l-0 lg:border-t-4 lg:border-[#0b6d36] lg:bg-white lg:pl-0 lg:shadow-xl lg:transition-opacity lg:invisible lg:opacity-0 lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100">
@@ -944,7 +947,7 @@ export default function Home() {
                 ))}
               </ul>
 
-              <div className="flex w-full min-w-0 items-center gap-2 lg:w-auto">
+              <div className="flex w-full min-w-0 items-center justify-end gap-2 lg:w-auto lg:flex-none">
               <div className="relative min-w-0 flex-1 lg:w-64 lg:flex-none">
                 <form
                   className="flex h-11 w-full min-w-0 border border-[#d8d8d8] bg-white"
@@ -963,7 +966,7 @@ export default function Home() {
                     onFocus={() => setIsSearchFocused(true)}
                     onBlur={() => window.setTimeout(() => setIsSearchFocused(false), 150)}
                   />
-                  <button className="w-12 shrink-0 bg-[#0b6d36] text-sm font-black text-white transition hover:bg-[#07552a]" type="submit">
+                  <button className="min-w-12 shrink-0 bg-[#0b6d36] px-3 text-sm font-black text-white transition hover:bg-[#07552a]" type="submit">
                     Go
                   </button>
                 </form>
@@ -998,7 +1001,7 @@ export default function Home() {
                   </div>
                 )}
               </div>
-              <AccessibilityWidget />
+              <AccessibilityWidget language={language} onLanguageChange={changeLanguage} />
               </div>
             </div>
           </div>
@@ -1077,7 +1080,7 @@ export default function Home() {
 
       <section id="home" className="relative isolate h-screen min-h-[420px] w-full overflow-hidden bg-black">
         <video
-          className="absolute inset-0 h-full w-full object-contain"
+          className="absolute inset-0 h-full w-full object-cover object-center"
           src="/hero-video.mp4"
           autoPlay
           muted
@@ -1091,7 +1094,7 @@ export default function Home() {
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto max-w-4xl text-center">
               <h2 className="text-3xl font-black uppercase text-[#0b6d36]">{title}</h2>
-              <p className="mt-4 whitespace-pre-line text-lg leading-8 text-[#666666]">{text}</p>
+              <p className="mt-4 whitespace-pre-line text-lg leading-8 text-[#666666]">{translateInfoSection(id, text, language)}</p>
             </div>
             {featuredFestival ? (
               <>
@@ -1230,7 +1233,7 @@ export default function Home() {
           <section id={id} className="border-b border-[#e8e8e8] px-5 py-16 text-center lg:px-20" key={id}>
             <div className="mx-auto max-w-4xl">
               <h2 className="text-3xl font-black uppercase text-[#0b6d36]">{title}</h2>
-              <p className="mt-4 whitespace-pre-line text-lg leading-8 text-[#666666]">{text}</p>
+              <p className="mt-4 whitespace-pre-line text-lg leading-8 text-[#666666]">{translateInfoSection(id, text, language)}</p>
             </div>
           </section>
         )
@@ -1916,5 +1919,6 @@ export default function Home() {
         </div>
       </footer>
     </main>
+    </LanguageLocalizer>
   );
 }

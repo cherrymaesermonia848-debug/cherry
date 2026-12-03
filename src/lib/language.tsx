@@ -1,0 +1,138 @@
+import { Children, cloneElement, isValidElement, type ReactNode, useEffect, useState } from "react";
+
+export type Language = "en" | "fil";
+
+const infoSectionTranslations: Record<string, string> = {
+  about: "Ang Pontevedra ay isang first-class na bayan sa ikaapat na distrito ng kongreso at nagsisilbing sentro ng agrikultura at industriyang pang-agrikultura sa Gitnang Negros. Nasa 122.8694° silangan at 10.754° hilaga ang mga koordinado nito. Apatnapung kilometro ang layo ng bayan mula sa Lungsod ng Bacolod, kung saan matatagpuan ang Kapitolyo ng Negros Occidental. Karaniwang umaabot nang humigit-kumulang isang oras ang biyahe mula sa Kapitolyo patungong Pontevedra.\nNapapaligiran ang bayan ng San Enrique at Lungsod ng La Carlota sa hilaga, Hinigaran sa timog, La Castellana sa silangan, at Kipot ng Guimaras sa kanluran.",
+  history: "Nagsimula ang kasaysayan ng Pontevedra sa panahon ng pananakop ng mga Espanyol. Dumating ang mga Espanyol sa Pulo ng Negros, na noon ay kilala bilang Buglas, noong 1565. Hinati ang Negros sa walong encomienda at naitatag ang mga unang pamayanang Espanyol, kabilang ang Marayo. Dahil kakaunti ang mga pari, napasailalim ang Marayo sa ilang visita at parokya, kabilang ang Binalbagan, Tocgaguan (ngayo'y E.B. Magalona), Ilog, Hinigaran, at Bago.\nNoong 1848, napasailalim ang Negros sa mga paring Rekoleto at kalaunan ay naging lalawigang politiko-militar. Mabilis na lumawak ang industriya ng asukal at umunlad ang mga pamayanang agrikultural. Naging nagsasariling bayan ang Marayo at pinalitan ng pangalang Pontevedra sa ilalim ng patakarang reducción ng mga Espanyol, na nagtipon sa magkakahiwalay na pamayanan noong 1958. Nilabanan ito ng mga pamayanang Mampunay sa kabundukan. Mula 1868 hanggang 1870, higit pang umunlad ang mga institusyong panrelihiyon at pang-edukasyon, na may pagtatatag ng mga paaralan at pag-angat ng pamayanan mula visita tungo sa misyon at kalaunan ay parokya.\nPagsapit ng huling bahagi ng ika-19 na siglo, mayroon nang malalawak na taniman ng tubo, ilang asyenda, at labindalawang gilingan na pinatatakbo ng makinang-singaw at bakal. Noong 1895, itinalaga sa pamamagitan ng isang Royal Order ang humigit-kumulang 2,000 ektarya bilang bahagi ng Caja de Communidad, na nakilala kalaunan bilang Agricultural Colony of Antipolo. Nagwakas ang pamamahala ng mga Espanyol sa Pontevedra noong pag-aalsa sa Negros, Nobyembre 5, 1898.\nSa ilalim ng pamamahala ng mga Amerikano, pormal na itinatag ang Pontevedra bilang bayan noong Enero 31, 1901, alinsunod sa Philippine Commission Act No. 82. Nagpatuloy ang pag-unlad nito bilang pamayanang agrikultural, kasama ang unti-unting pagsulong ng pamahalaang lokal, edukasyon, at mga industriya. Naranasan din ng Pontevedra ang pananakop ng mga Hapones mula 1941 hanggang 1945; sumunod dito ang muling pagtatayo at pag-unlad matapos ang digmaan. Kabilang sa mahahalagang pangyayari ang pagtatatag ng St. Michael Academy noong 1964 at pagpapatakbo ng malaking pagawaan ng apog noong 1969, na nagsuplay sa mga pagawaan ng asukal sa Negros at mga karatig-lugar.\nMahalagang bahagi ng kasaysayang panlipunan at pang-ekonomiya ng Pontevedra ang Legua Communal. Nagmula ito sa Caja de Communidad at nagsilbing pinagsasaluhang lupang pansakahan ng mga parokyano. Sa paglipas ng panahon, dahil sa mga pagbabago sa pagmamay-ari ng lupa, namana o nakuha ng mga pribadong pamilya ang ilang bahagi nito. Naging kaugnay rin ang lugar ng mga gawaing pang-agrikultura, kabilang ang malaking taniman ng kape na itinatag ng pamilyang Uriarte noong 1947. Kalaunan, ginampanan ng pamahalaang bayan ang dating papel ng Simbahan sa pangangasiwa sa ilang bahagi ng lupang komunál at tinulungan ang mga umuupa na makamit ang pagmamay-ari sa pamamagitan ng hulugang bayad sa Land Bank of the Philippines. Saklaw ngayon ng Legua Communal ang mga upland barangay ng Burgos, Buenavista Rizal, Gomez, Mabini, at Zamora.\nHinubog ang pag-unlad ng Pontevedra ng kolonyal na kasaysayan nito, ekonomiyang agrikultural lalo na ang pagtatanim ng tubo, pabago-bagong sistema ng pagmamay-ari ng lupa, pamamahalang lokal, edukasyon, industriya, at patuloy na pag-unlad ng mga pamayanang nasa kapatagan at kabundukan.",
+  culture: "Damhin ang masiglang pamayanan, mga lokal na tradisyon at pagkain, mga pista, at mga pook-pamanang pangkultura.",
+  festival: "Ipagdiwang ang Kasalag Festival at iba pang kaganapang nagbibigay-buhay sa kultura ng Pontevedra.",
+};
+
+export function translateInfoSection(id: string, english: string, language: Language) {
+  return language === "fil" ? (infoSectionTranslations[id] ?? english) : english;
+}
+
+const translations: Record<string, string> = {
+  "Home": "Tahanan", "Welcome": "Maligayang pagdating", "Featured Destinations": "Mga Tampok na Destinasyon",
+  "Latest Events": "Pinakabagong mga Kaganapan", "About Us": "Tungkol sa Amin", "History": "Kasaysayan",
+  "History of Pontevedra": "Kasaysayan ng Pontevedra", "Culture & Lifestyle": "Kultura at Pamumuhay",
+  "Festivals": "Mga Pista", "Gallery": "Galerya", "Explore": "Mag-explore", "Beaches": "Mga Dalampasigan",
+  "Barangay": "Barangay", "Cafe": "Kapihan", "Heritage": "Pamanang Kultura", "Tourist Spots": "Mga Pasyalan",
+  "Resorts": "Mga Resort", "Where": "Lokasyon", "Location Map": "Mapa ng Lokasyon", "Events": "Mga Kaganapan",
+  "Upcoming Events": "Mga Nalalapit na Kaganapan", "Contact Us": "Makipag-ugnayan", "Contact Details": "Mga Detalye ng Pakikipag-ugnayan",
+  "Travel Guide": "Gabay sa Paglalakbay", "More": "Iba pa", "Admin Sign in": "Pagpasok ng Admin",
+  "Request Location": "Humiling ng Lokasyon", "Request Locations": "Humiling ng mga Lokasyon", "Search destinations": "Maghanap ng mga destinasyon",
+  "Search destinations...": "Maghanap ng mga destinasyon...", "Search": "Maghanap", "Go": "Pumunta", "Filter": "Salain",
+  "All": "Lahat", "See More": "Tingnan pa", "See Less": "Tingnan nang mas kaunti", "Show More": "Ipakita pa",
+  "Show Less": "Ipakita nang mas kaunti", "Submit": "Isumite", "Cancel": "Kanselahin", "Close": "Isara", "Save": "I-save",
+  "View Details": "Tingnan ang mga detalye", "Discover Pontevedra": "Tuklasin ang Pontevedra", "Discover": "Tuklasin",
+  "Featured Festival": "Tampok na Pista", "Pontevedra Updates": "Mga Balita sa Pontevedra", "Latest News": "Pinakabagong Balita",
+  "News": "Balita", "Read More": "Magbasa pa", "No results found": "Walang nahanap na resulta",
+  "No events found": "Walang nahanap na kaganapan", "No destinations found": "Walang nahanap na destinasyon",
+  "About": "Tungkol", "Our Heritage": "Ang Aming Pamana", "Lifestyle": "Pamumuhay",
+  "Pontevedra is a first (1st) Class municipality in the fourth (4th) congressional district, which serves as an agricultural and agro-industrial hub in Central Negros. The specific Global Positioning System (GPS) of the Municipality of Pontevedra is 122.8694°E (longitude) and 10.754°N (latitude). The town is forty kilometers (40 km) from Bacolod City where the Provincial Capitol of Negros Occidental is situated. The traveling time from Provincial Capitol to Pontevedra typically takes approximately one hour.\nFor the administrative boundaries, the municipality is bounded in the north by the Municipality of San Enrique and the City of La Carlota, in the south by Municipality of Hinigaran, in the east by the Municipality of La Castellana, and in the west by the Guimaras Strait.": "Ang Pontevedra ay isang first-class na bayan sa ikaapat na distrito ng kongreso at nagsisilbing sentro ng agrikultura at industriyang pang-agrikultura sa Gitnang Negros. Matatagpuan ito sa 122.8694° silangan at 10.754° hilaga. May 40 kilometro ang layo nito mula sa Lungsod ng Bacolod, kung saan naroroon ang Kapitolyo ng Negros Occidental. Karaniwang inaabot ng humigit-kumulang isang oras ang biyahe mula sa Kapitolyo patungong Pontevedra.\nNapapaligiran ang bayan ng San Enrique at Lungsod ng La Carlota sa hilaga, Hinigaran sa timog, La Castellana sa silangan, at Kipot ng Guimaras sa kanluran.",
+  "The history of Pontevedra is traced back from the Spanish colonial period, when the Spaniards arrived in Negros Island (known as Buglas), in 1565.": "Nagsimula ang kasaysayan ng Pontevedra noong panahon ng pananakop ng mga Espanyol, nang dumating sila sa Pulo ng Negros (na kilala noon bilang Buglas) noong 1565.",
+  "Experience warm community life, local traditions, food, festivals, and heritage routes.": "Damhin ang masiglang pamayanan, mga lokal na tradisyon at pagkain, mga pista, at mga pook-pamanang pangkultura.",
+  "The municipality of Pontevedra, Negros Occidental": "Bayan ng Pontevedra, Negros Occidental", "Municipality of Pontevedra": "Bayan ng Pontevedra",
+  "Name": "Pangalan", "Email": "Email", "Phone": "Telepono", "Message": "Mensahe", "Subject": "Paksa",
+  "Your name": "Iyong pangalan", "Enter your name": "Ilagay ang iyong pangalan", "Enter your email": "Ilagay ang iyong email",
+  "Enter your message": "Ilagay ang iyong mensahe", "Send": "Ipadala", "Send Message": "Ipadala ang Mensahe",
+  "Get in touch": "Makipag-ugnayan sa amin", "Thank you": "Salamat",
+  "Loading...": "Naglo-load...", "Loading": "Naglo-load", "Error": "May error", "Success": "Tagumpay",
+  "Previous": "Nakaraan", "Next": "Susunod", "Previous destination": "Nakaraang destinasyon", "Next destination": "Susunod na destinasyon",
+  "Open map": "Buksan ang mapa", "Get directions": "Kumuha ng direksyon", "View on map": "Tingnan sa mapa",
+  "Choose a category": "Pumili ng kategorya", "Select a destination": "Pumili ng destinasyon", "No image available": "Walang larawang magagamit",
+  "There are no published festivals to explore right now. Please check back soon.": "Wala pang nailalathalang pista na matutuklasan sa ngayon. Bumalik muli sa susunod.",
+  "Celebrations are coming soon": "Malapit nang magkaroon ng mga pagdiriwang",
+  "Copyright 2026 Municipality of Pontevedra. All Rights Reserved.": "Karapatang-ari 2026 Bayan ng Pontevedra. Nakalaan ang lahat ng karapatan.",
+  "Republic of the Philippines": "Republika ng Pilipinas",
+  "Request a Location": "Humiling ng Lokasyon", "Accessibility": "Accessibility",
+  "Close accessibility settings": "Isara ang mga setting ng accessibility", "Text size": "Laki ng teksto",
+  "Decrease text size": "Paliitin ang teksto", "Increase text size": "Palakihin ang teksto",
+  "High contrast": "Mataas na contrast", "Highlight links": "I-highlight ang mga link", "Readable font": "Madaling basahing font",
+  "Reduce motion": "Bawasan ang galaw", "Large cursor": "Malaking cursor", "More settings": "Iba pang setting",
+  "Increase line spacing": "Dagdagan ang pagitan ng mga linya", "Increase text spacing": "Dagdagan ang pagitan ng mga salita",
+  "Keyboard navigation": "Pag-navigate gamit ang keyboard", "Tab: next item · Shift + Tab: previous item · Enter: activate · Space: toggle or activate · Escape: close a panel or dialog.": "Tab: susunod na item · Shift + Tab: naunang item · Enter: piliin · Space: i-toggle o piliin · Escape: isara ang panel o dialog.",
+  "Reset accessibility settings": "I-reset ang mga setting ng accessibility", "Keyboard shortcut: Ctrl + F2": "Shortcut sa keyboard: Ctrl + F2",
+  "No matches found.": "Walang nahanap na tugma.", "More to experience": "Iba pang maaaring maranasan", "Other Festivals": "Iba pang mga Pista",
+  "Map Access": "Pagtingin sa Mapa", "Select Locations": "Pumili ng mga Lokasyon", "No news posted yet.": "Wala pang nailalathalang balita.",
+  "Mark Your Calendar": "Ilagay sa Iyong Kalendaryo", "No upcoming events yet.": "Wala pang nalalapit na kaganapan.",
+  "EXPERIENCE PONTEVEDRA": "DAMHIN ANG PONTEVEDRA", "No gallery images uploaded yet.": "Wala pang larawang na-upload sa galerya.",
+  "CONTACT US": "MAKIPAG-UGNAYAN", "Email:": "Email:", "Phone:": "Telepono:", "Description": "Paglalarawan",
+  "Products and Services": "Mga Produkto at Serbisyo", "Information": "Impormasyon", "Accommodations and Services": "Matutuluyan at Serbisyo",
+  "Visitor Details": "Mga Detalye para sa Bisita", "Location": "Lokasyon", "Category": "Kategorya", "Facebook Page": "Pahina sa Facebook",
+  "Contact Email": "Email para sa Pakikipag-ugnayan", "Getting There": "Paano Makakarating", "Official Tourism Portal": "Opisyal na Portal ng Turismo",
+  "Plan Your Trip To Pontevedra": "Planuhin ang Iyong Paglalakbay sa Pontevedra", "City of Gentle People": "Lungsod ng Magiliw na Mamamayan",
+  "Quick Links": "Mabilisang mga Link", "Visitor Guide": "Gabay para sa mga Bisita", "Contact": "Pakikipag-ugnayan",
+  "Municipal Tourism Office": "Tanggapan ng Turismo ng Bayan", "Public": "Publiko",
+  "Know a spot that should be on our map? Send us the address and we'll take it from there.": "May alam ka bang lugar na dapat idagdag sa mapa? Ipadala sa amin ang address at kami na ang bahala.",
+  "Know a spot that should be on our map? Send us the address and": "May alam ka bang lugar na dapat idagdag sa mapa? Ipadala sa amin ang address at",
+  "we'll take it from there.": "kami na ang bahala.", "Enter your request or additional details here...": "Ilagay dito ang iyong kahilingan o karagdagang detalye...",
+  "Submit Request": "Isumite ang Kahilingan",
+  "Address": "Tirahan", "Description / Request Details": "Paglalarawan / Mga Detalye ng Kahilingan", "Barangay or full address": "Barangay o buong address",
+  "Your location request was received. A confirmation email has been sent.": "Natanggap na ang iyong kahilingan para sa lokasyon. Nagpadala kami ng email ng kumpirmasyon.",
+  "We couldn't submit your request. Please try again.": "Hindi namin maisumite ang iyong kahilingan. Pakisubukan muli.",
+  "Plan your visit": "Planuhin ang iyong pagbisita", "Plan Your Visit": "Planuhin ang Iyong Pagbisita",
+  "Open accessibility settings": "Buksan ang mga setting ng accessibility",
+  "BEACHES": "MGA DALAMPASIGAN", "RESORTS": "MGA RESORT", "BARANGAY": "BARANGAY", "CAFE": "KAPIHAN",
+  "HERITAGE": "PAMANA", "TOURIST ATTRACTIONS": "MGA PASYALAN", "ABOUT PONTEVEDRA": "TUNGKOL SA PONTEVEDRA",
+  "See more": "Tingnan pa", "See less": "Tingnan nang mas kaunti", "Explore Pontevedra": "Tuklasin ang Pontevedra",
+  "Local Communities": "Mga Lokal na Pamayanan", "Where To Stay": "Matutuluyan", "Food Stops": "Mga Kainan",
+  "Culture And History": "Kultura at Kasaysayan", "All Beaches": "Lahat ng Dalampasigan", "All Barangays": "Lahat ng Barangay",
+  "All Resorts": "Lahat ng Resort", "All Cafes": "Lahat ng Kapihan", "All Heritage Sites": "Lahat ng Pook-Pamana",
+  "All Tourist Attractions": "Lahat ng Pasyalan",
+  "View beach and coastal destinations around Pontevedra, with barangay details and quick map access for trip planning.": "Tingnan ang mga dalampasigan at baybaying destinasyon sa Pontevedra, kasama ang mga detalye ng barangay at mabilisang pagtingin sa mapa para sa pagpaplano ng biyahe.",
+  "Browse Pontevedra barangays and open map searches for local community routes and nearby destinations.": "Tingnan ang mga barangay ng Pontevedra at maghanap sa mapa ng mga ruta sa pamayanan at kalapit na destinasyon.",
+  "View resort and stay options for visitors planning overnight trips, family breaks, and coastal routes.": "Tingnan ang mga resort at matutuluyan para sa mga planong magdamag, bakasyon ng pamilya, at mga ruta sa baybayin.",
+  "Find cafe and food stop categories for breaks, snacks, and local refreshments during your trip.": "Maghanap ng mga kapihan at kainan para sa pahinga, meryenda, at lokal na pampalamig habang bumibiyahe.",
+  "Explore faith, civic, and cultural heritage stops connected to Pontevedra stories and traditions.": "Tuklasin ang mga pook-panrelihiyon, pampamayanan, at pangkulturang pamana na kaugnay ng mga kuwento at tradisyon ng Pontevedra.",
+  "See notable places, routes, and local attractions that visitors can include in a Pontevedra itinerary.": "Tingnan ang mahahalagang lugar, ruta, at lokal na pasyalan na maaaring isama sa paglalakbay sa Pontevedra.",
+  "Discover the beautiful beaches of Pontevedra with exact geolocation pins and scenic travel notes.": "Tuklasin ang magagandang dalampasigan ng Pontevedra sa tulong ng eksaktong lokasyon sa mapa at mga tala para sa paglalakbay.",
+  "Find relaxing resorts, nearby routes, and visitor-friendly vacation stops around Pontevedra.": "Maghanap ng mga resort na mainam paglibangan, mga kalapit na ruta, at mga lugar-bakasyunang angkop sa mga bisita sa Pontevedra.",
+  "Browse Pontevedra barangays and discover local community destinations by area.": "Tingnan ang mga barangay ng Pontevedra at tuklasin ang mga lokal na destinasyon sa bawat lugar.",
+  "Connect with local cafes and food stops that make every tourism route easier to enjoy.": "Kilalanin ang mga lokal na kapihan at kainan na nagpapasaya sa bawat ruta ng pamamasyal.",
+  "Explore churches, landmarks, stories, and cultural destinations with accurate place data.": "Tuklasin ang mga simbahan, palatandaan, kuwento, at pook-pangkultura gamit ang tumpak na impormasyon ng mga lugar.",
+  "See notable places, community stops, and local attractions for better trip planning.": "Tingnan ang mahahalagang lugar, hintuan sa pamayanan, at lokal na pasyalan para mas maplanong mabuti ang biyahe.",
+};
+
+export function translateText(value: string, language: Language): string {
+  if (language === "en") return value;
+  const exact = translations[value.trim()];
+  if (exact) return value.replace(value.trim(), exact);
+  return value;
+}
+
+const translatableAttributes = ["aria-label", "aria-description", "title", "placeholder", "alt"] as const;
+
+function localize(node: ReactNode, language: Language): ReactNode {
+  if (typeof node === "string") return translateText(node, language);
+  if (Array.isArray(node)) return node.map((child) => localize(child, language));
+  if (!isValidElement<Record<string, unknown>>(node)) return node;
+  const props = { ...node.props };
+  for (const attribute of translatableAttributes) {
+    if (typeof props[attribute] === "string") props[attribute] = translateText(props[attribute] as string, language);
+  }
+  if (props.children !== undefined) props.children = localize(props.children as ReactNode, language);
+  return cloneElement(node, props);
+}
+
+export function LanguageLocalizer({ language, children }: { language: Language; children: ReactNode }) {
+  return <>{localize(Children.toArray(children), language)}</>;
+}
+
+export function useLanguagePreference() {
+  const [language, setLanguage] = useState<Language>("en");
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("pontevedra-language");
+      if (saved === "en" || saved === "fil") setLanguage(saved);
+    } catch { /* Keep English when browser storage is unavailable. */ }
+  }, []);
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
+  const changeLanguage = (nextLanguage: Language) => {
+    try { localStorage.setItem("pontevedra-language", nextLanguage); } catch { /* Language remains active for this visit. */ }
+    setLanguage(nextLanguage);
+  };
+  return [language, changeLanguage] as const;
+}

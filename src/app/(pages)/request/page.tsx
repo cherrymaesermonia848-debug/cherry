@@ -3,8 +3,10 @@
 import { FormEvent, useState } from "react";
 import api_route from "@/config/json_route.json";
 import { Fetch_to } from "@/utilities";
+import { LanguageLocalizer, useLanguagePreference } from "@/lib/language";
 
 export default function Sign_up_page() {
+  const [language] = useLanguagePreference();
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [description, setDescription] = useState("");
@@ -43,6 +45,7 @@ export default function Sign_up_page() {
   };
 
   return (
+    <LanguageLocalizer language={language}>
     <main className="min-h-screen bg-zinc-50 text-zinc-950">
       <section className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-10 sm:px-6">
         <div className="border-b border-zinc-200 pb-5">
@@ -116,5 +119,6 @@ export default function Sign_up_page() {
         </form>
       </section>
     </main>
+    </LanguageLocalizer>
   );
 }
