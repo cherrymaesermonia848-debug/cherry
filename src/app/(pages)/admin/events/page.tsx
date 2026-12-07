@@ -12,6 +12,7 @@ type LatestNewsRecord = {
   locationId: number | null;
   locationName: string;
   description: string;
+  descriptionFil: string;
   image: string;
 };
 
@@ -22,6 +23,7 @@ type UpcomingEventRecord = {
   locationName: string;
   date: string;
   description: string;
+  descriptionFil: string;
   image: string;
 };
 
@@ -67,6 +69,7 @@ export default function EventsPage() {
   const [newsLocationOptions, setNewsLocationOptions] = useState<LocationOption[]>([]);
   const [newsLocationId, setNewsLocationId] = useState<string>("");
   const [newsDescription, setNewsDescription] = useState("");
+  const [newsDescriptionFil, setNewsDescriptionFil] = useState("");
   const [isPostingNews, setIsPostingNews] = useState(false);
   const [deletingNewsId, setDeletingNewsId] = useState<number | null>(null);
   const [editingNews, setEditingNews] = useState<LatestNewsRecord | null>(null);
@@ -76,6 +79,7 @@ export default function EventsPage() {
   const [newsEditLocationOptions, setNewsEditLocationOptions] = useState<LocationOption[]>([]);
   const [newsEditLocationId, setNewsEditLocationId] = useState("");
   const [newsEditDescription, setNewsEditDescription] = useState("");
+  const [newsEditDescriptionFil, setNewsEditDescriptionFil] = useState("");
   const [isSavingNews, setIsSavingNews] = useState(false);
 
   const [eventLocationType, setEventLocationType] = useState("");
@@ -83,6 +87,7 @@ export default function EventsPage() {
   const [eventLocationId, setEventLocationId] = useState<string>("");
   const [eventDate, setEventDate] = useState("");
   const [eventDescription, setEventDescription] = useState("");
+  const [eventDescriptionFil, setEventDescriptionFil] = useState("");
   const [eventImage, setEventImage] = useState<File | null>(null);
   const [isPostingEvent, setIsPostingEvent] = useState(false);
   const [deletingEventId, setDeletingEventId] = useState<number | null>(null);
@@ -94,6 +99,7 @@ export default function EventsPage() {
   const [eventEditLocationId, setEventEditLocationId] = useState("");
   const [eventEditDate, setEventEditDate] = useState("");
   const [eventEditDescription, setEventEditDescription] = useState("");
+  const [eventEditDescriptionFil, setEventEditDescriptionFil] = useState("");
   const [eventEditImage, setEventEditImage] = useState<File | null>(null);
   const [isSavingEvent, setIsSavingEvent] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<{ message: string; isError: boolean } | null>(null);
@@ -120,6 +126,7 @@ export default function EventsPage() {
                 locationId: readLocationId(row),
                 locationName: row.located_in,
                 description: row.description,
+                descriptionFil: row.description_fil ?? "",
                 image: typeof row.image_src === "string" ? row.image_src : Array.isArray(row.image_src) ? row.image_src[0] ?? "" : "",
               }))
             : []
@@ -141,6 +148,7 @@ export default function EventsPage() {
                 locationId: readLocationId(row),
                 locationName: row.located_in,
                 description: row.description,
+                descriptionFil: row.description_fil ?? "",
                 image: typeof row.image_src === "string" ? row.image_src : Array.isArray(row.image_src) ? row.image_src[0] ?? "" : "",
                 date: row.date
               }))
@@ -232,6 +240,7 @@ export default function EventsPage() {
         locations_type: newsLocationType,
         selected_location_id: selectedLocation.id,
         description: newsDescription,
+        description_fil: newsDescriptionFil,
       });
 
       if (!response.success) {
@@ -246,12 +255,14 @@ export default function EventsPage() {
           locationId: selectedLocation.id,
           locationName: selectedLocation.name,
           description: newsDescription,
+          descriptionFil: newsDescriptionFil,
           image: "",
         },
         ...currentNews,
       ]);
 
       setNewsDescription("");
+      setNewsDescriptionFil("");
       setNewsLocationId("");
     } catch (err) {
       console.error(err);
@@ -279,6 +290,7 @@ export default function EventsPage() {
         locations_type: eventLocationType,
         selected_location_id: selectedLocation.id,
         description: eventDescription,
+        description_fil: eventDescriptionFil,
         date: eventDate,
       };
       const response = eventImage
@@ -297,6 +309,7 @@ export default function EventsPage() {
           locationName: selectedLocation.name,
           date: eventDate,
           description: eventDescription,
+          descriptionFil: eventDescriptionFil,
           image: typeof response.data.message.image_src === "string" ? response.data.message.image_src : "",
         },
         ...currentEvents,
@@ -304,6 +317,7 @@ export default function EventsPage() {
 
       setEventDate("");
       setEventDescription("");
+      setEventDescriptionFil("");
       setEventImage(null);
       setEventLocationId("");
     } catch (err) {
@@ -320,6 +334,7 @@ export default function EventsPage() {
     setNewsEditLocationType(news.locationType);
     setNewsEditLocationId(news.locationId === null ? "" : String(news.locationId));
     setNewsEditDescription(news.description);
+    setNewsEditDescriptionFil(news.descriptionFil);
   };
 
   const saveNewsEdit = async (event: FormEvent<HTMLFormElement>) => {
@@ -336,13 +351,14 @@ export default function EventsPage() {
         locations_type: newsEditLocationType,
         selected_location_id: selectedLocation.id,
         description: newsEditDescription,
+        description_fil: newsEditDescriptionFil,
       });
       if (!response.success) {
         setActionFeedback({ message: response.message ?? "Unable to update the news record.", isError: true });
         return;
       }
       setLatestNews((current) => current.map((item) => item.id === editingNews.id
-        ? { ...item, locationType: newsEditLocationType, locationId: selectedLocation.id, locationName: selectedLocation.name, description: newsEditDescription }
+        ? { ...item, locationType: newsEditLocationType, locationId: selectedLocation.id, locationName: selectedLocation.name, description: newsEditDescription, descriptionFil: newsEditDescriptionFil }
         : item));
       setEditingNews(null);
       setActionFeedback({ message: "Latest news updated successfully.", isError: false });
@@ -360,6 +376,7 @@ export default function EventsPage() {
     setEventEditLocationId(event.locationId === null ? "" : String(event.locationId));
     setEventEditDate(String(event.date).slice(0, 10));
     setEventEditDescription(event.description);
+    setEventEditDescriptionFil(event.descriptionFil);
     setEventEditImage(null);
   };
 
@@ -378,6 +395,7 @@ export default function EventsPage() {
         selected_location_id: selectedLocation.id,
         date: eventEditDate,
         description: eventEditDescription,
+        description_fil: eventEditDescriptionFil,
       };
       const response = eventEditImage
         ? await Fetch_toFile(json_route.admin.events, eventEditImage, fields)
@@ -395,6 +413,7 @@ export default function EventsPage() {
             locationName: selectedLocation.name,
             date: eventEditDate,
             description: eventEditDescription,
+            descriptionFil: eventEditDescriptionFil,
             image: typeof saved.image_src === "string" ? saved.image_src : item.image,
           }
         : item));
@@ -505,6 +524,7 @@ export default function EventsPage() {
               <label className="grid gap-2 text-sm font-medium text-zinc-700">Location Type<select required value={newsEditLocationType} onChange={(event) => { setNewsEditLocationType(event.target.value); setNewsEditLocationId(""); }} className="h-11 rounded-md border border-zinc-300 bg-white px-3 text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"><option value="">Select a location type</option>{locationTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
               <label className="grid gap-2 text-sm font-medium text-zinc-700">Located in<select required value={newsEditLocationId} onChange={(event) => setNewsEditLocationId(event.target.value)} disabled={!newsEditLocationOptions.length} className="h-11 rounded-md border border-zinc-300 bg-white px-3 text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 disabled:opacity-50"><option value="">Select a location</option>{newsEditLocationOptions.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}</select></label>
               <label className="grid gap-2 text-sm font-medium text-zinc-700">Description<textarea required value={newsEditDescription} onChange={(event) => setNewsEditDescription(event.target.value)} className="min-h-40 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" /></label>
+              <label className="grid gap-2 text-sm font-medium text-zinc-700">Paglalarawan sa Tagalog<textarea value={newsEditDescriptionFil} onChange={(event) => setNewsEditDescriptionFil(event.target.value)} className="min-h-40 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" /></label>
               {actionFeedback?.isError ? <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{actionFeedback.message}</p> : null}
               <div className="flex flex-col-reverse gap-3 border-t border-zinc-200 pt-4 sm:flex-row sm:justify-end"><button type="button" onClick={() => setEditingNews(null)} className="h-10 rounded-md border border-zinc-300 px-4 text-sm font-semibold text-zinc-700">Cancel</button><button type="submit" disabled={isSavingNews} className="h-10 rounded-md bg-teal-700 px-5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">{isSavingNews ? "Savingâ€¦" : "Save Changes"}</button></div>
             </form>
@@ -519,6 +539,7 @@ export default function EventsPage() {
               <label className="grid gap-2 text-sm font-medium text-zinc-700">Located in<select required value={eventEditLocationId} onChange={(event) => setEventEditLocationId(event.target.value)} disabled={!eventEditLocationOptions.length} className="h-11 rounded-md border border-zinc-300 bg-white px-3 text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 disabled:opacity-50"><option value="">Select a location</option>{eventEditLocationOptions.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}</select></label>
               <label className="grid gap-2 text-sm font-medium text-zinc-700">Date<input required type="date" value={eventEditDate} onChange={(event) => setEventEditDate(event.target.value)} className="h-11 rounded-md border border-zinc-300 px-3 text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" /></label>
               <label className="grid gap-2 text-sm font-medium text-zinc-700">Description<textarea required value={eventEditDescription} onChange={(event) => setEventEditDescription(event.target.value)} className="min-h-36 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" /></label>
+              <label className="grid gap-2 text-sm font-medium text-zinc-700">Paglalarawan sa Tagalog<textarea value={eventEditDescriptionFil} onChange={(event) => setEventEditDescriptionFil(event.target.value)} className="min-h-36 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" /></label>
               {editingEvent.image ? <div><p className="mb-2 text-sm font-medium text-zinc-700">Current Image</p><img src={editingEvent.image} alt="Current event" className="max-h-48 rounded-lg object-cover" /></div> : null}
               <label className="grid gap-2 text-sm font-medium text-zinc-700">Replace Image (optional)<input type="file" accept="image/*" onChange={(event) => setEventEditImage(event.target.files?.[0] ?? null)} className="block w-full text-sm file:mr-4 file:rounded-md file:border-0 file:bg-teal-50 file:px-4 file:py-2 file:font-semibold file:text-teal-800 hover:file:bg-teal-100" />{eventEditImage ? <span className="text-xs text-zinc-500">Selected: {eventEditImage.name}</span> : null}</label>
               {actionFeedback?.isError ? <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{actionFeedback.message}</p> : null}
@@ -591,6 +612,10 @@ export default function EventsPage() {
                   className="min-h-32 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                   placeholder="Write the latest news description."
                 />
+              </label>
+              <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700">
+                Paglalarawan sa Tagalog
+                <textarea value={newsDescriptionFil} onChange={(event) => setNewsDescriptionFil(event.target.value)} className="min-h-32 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" placeholder="Ilagay ang salin sa Tagalog." />
               </label>
 
               <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700">
@@ -678,6 +703,10 @@ export default function EventsPage() {
                   className="min-h-32 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                   placeholder="Write the upcoming event description."
                 />
+              </label>
+              <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700">
+                Paglalarawan sa Tagalog
+                <textarea value={eventDescriptionFil} onChange={(event) => setEventDescriptionFil(event.target.value)} className="min-h-32 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" placeholder="Ilagay ang salin sa Tagalog." />
               </label>
 
               <div className="flex justify-end">

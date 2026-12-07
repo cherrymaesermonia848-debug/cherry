@@ -9,7 +9,9 @@ const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp", "ima
 type FestivalInput = {
   name?: unknown;
   short_description?: unknown;
+  short_description_fil?: unknown;
   details?: unknown;
+  details_fil?: unknown;
   status?: unknown;
   featured?: unknown;
 };
@@ -29,7 +31,9 @@ function isAdminRequest(request: NextRequest) {
 function readFields(input: FestivalInput) {
   const name = typeof input.name === "string" ? input.name.trim() : "";
   const shortDescription = typeof input.short_description === "string" ? input.short_description.trim() : "";
+  const shortDescriptionFil = typeof input.short_description_fil === "string" ? input.short_description_fil.trim() : "";
   const details = typeof input.details === "string" ? input.details.trim() : "";
+  const detailsFil = typeof input.details_fil === "string" ? input.details_fil.trim() : "";
   const status = input.status === "published" ? "published" : input.status === "draft" ? "draft" : "";
   const featured = input.featured === true || input.featured === "true";
 
@@ -44,7 +48,9 @@ function readFields(input: FestivalInput) {
     fields: {
       name,
       short_description: shortDescription,
+      short_description_fil: shortDescriptionFil,
       details,
+      details_fil: detailsFil,
       status,
       featured,
     },

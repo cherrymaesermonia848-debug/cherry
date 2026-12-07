@@ -75,6 +75,29 @@ const translations: Record<string, string> = {
   "News": "Balita", "Read More": "Magbasa pa", "No results found": "Walang nahanap na resulta",
   "No events found": "Walang nahanap na kaganapan", "No destinations found": "Walang nahanap na destinasyon",
   "About": "Tungkol", "Our Heritage": "Ang Aming Pamana", "Lifestyle": "Pamumuhay",
+  "Culture &": "Kultura at", "Toggle main navigation": "Buksan o isara ang pangunahing menu",
+  "Philippine Standard Time:": "Pamantayang Oras ng Pilipinas:", "Loading date | Loading time": "Naglo-load ang petsa | Naglo-load ang oras",
+  "Municipal Mayor": "Punong Bayan", "Municipal Vice Mayor": "Pangalawang Punong Bayan",
+  "Sangguniang Bayan Member": "Miyembro ng Sangguniang Bayan", "Liga ng mga Barangay President": "Pangulo ng Liga ng mga Barangay",
+  "SK Federation President": "Pangulo ng Pederasyon ng SK", "Information not available.": "Walang makuhang impormasyon.",
+  "No description available.": "Walang nakasaad na paglalarawan.", "goods": "Walang nakasaad na paglalarawan.", "good": "Walang nakasaad na paglalarawan.",
+  "Anything vehicle can go to this destination": "Maaaring marating ang lugar na ito gamit ang anumang sasakyan.",
+  "Anything vehicle can go to this place": "Maaaring marating ang lugar na ito gamit ang anumang sasakyan.",
+  "Any transportation": "Anumang uri ng sasakyan", "Motor, bus and van": "Motorsiklo, bus, at van",
+  "Motor, bus, van": "Motorsiklo, bus, at van", "Motor, bus, and van": "Motorsiklo, bus, at van",
+  "Motor, van, bus": "Motorsiklo, van, at bus", "Motor, van, and bus": "Motorsiklo, van, at bus",
+  "Motor or Car": "Motorsiklo o kotse",
+  "I recommend using motor to this place because of its small entrance": "Inirerekomenda ang pagsakay sa motorsiklo dahil makitid ang pasukan sa lugar na ito.",
+  "Open Map": "Buksan ang Mapa", "Start Exploring": "Simulang Tumuklas",
+  "Explore destinations, events, places to stay, and local travel information in one place.": "Tuklasin sa iisang lugar ang mga destinasyon, kaganapan, matutuluyan, at lokal na impormasyon sa paglalakbay.",
+  "Pontevedra, Negros Occidental, Republic of the Philippines.": "Pontevedra, Negros Occidental, Republika ng Pilipinas.",
+  "Loading date": "Naglo-load ang petsa", "Loading time": "Naglo-load ang oras",
+  "View Location Map": "Tingnan ang Mapa ng Lokasyon", "Choose a resource from the dropdown to view its location on the map.": "Pumili ng mapagkukunan sa listahan upang makita ang lokasyon nito sa mapa.",
+  "Location Type": "Uri ng Lokasyon", "No records found": "Walang nahanap na tala", "My Location": "Aking Lokasyon",
+  "View gallery image": "Tingnan ang larawan sa galerya",
+  "Pontevedra photo gallery": "Galerya ng mga larawan ng Pontevedra", "Close enlarged image": "Isara ang pinalaking larawan",
+  "Previous gallery image": "Naunang larawan sa galerya", "Next gallery image": "Susunod na larawan sa galerya",
+  "Date": "Petsa", "N/A": "Wala", "Show": "Ipakita", "enlarged": "pinalaki",
   "Pontevedra is a first (1st) Class municipality in the fourth (4th) congressional district, which serves as an agricultural and agro-industrial hub in Central Negros. The specific Global Positioning System (GPS) of the Municipality of Pontevedra is 122.8694°E (longitude) and 10.754°N (latitude). The town is forty kilometers (40 km) from Bacolod City where the Provincial Capitol of Negros Occidental is situated. The traveling time from Provincial Capitol to Pontevedra typically takes approximately one hour.\nFor the administrative boundaries, the municipality is bounded in the north by the Municipality of San Enrique and the City of La Carlota, in the south by Municipality of Hinigaran, in the east by the Municipality of La Castellana, and in the west by the Guimaras Strait.": "Ang Pontevedra ay isang first-class na bayan sa ikaapat na distrito ng kongreso at nagsisilbing sentro ng agrikultura at industriyang pang-agrikultura sa Gitnang Negros. Matatagpuan ito sa 122.8694° silangan at 10.754° hilaga. May 40 kilometro ang layo nito mula sa Lungsod ng Bacolod, kung saan naroroon ang Kapitolyo ng Negros Occidental. Karaniwang inaabot ng humigit-kumulang isang oras ang biyahe mula sa Kapitolyo patungong Pontevedra.\nNapapaligiran ang bayan ng San Enrique at Lungsod ng La Carlota sa hilaga, Hinigaran sa timog, La Castellana sa silangan, at Kipot ng Guimaras sa kanluran.",
   "The history of Pontevedra is traced back from the Spanish colonial period, when the Spaniards arrived in Negros Island (known as Buglas), in 1565.": "Nagsimula ang kasaysayan ng Pontevedra noong panahon ng pananakop ng mga Espanyol, nang dumating sila sa Pulo ng Negros (na kilala noon bilang Buglas) noong 1565.",
   "Experience warm community life, local traditions, food, festivals, and heritage routes.": "Damhin ang masiglang pamayanan, mga lokal na tradisyon at pagkain, mga pista, at mga pook-pamanang pangkultura.",
@@ -142,9 +165,17 @@ const translations: Record<string, string> = {
 
 export function translateText(value: string, language: Language): string {
   if (language === "en") return value;
+  const galleryImageMatch = value.match(/^View gallery image (\d+) enlarged$/);
+  if (galleryImageMatch) return `Tingnan ang pinalaking larawan ${galleryImageMatch[1]} sa galerya`;
   const exact = translations[value.trim()];
   if (exact) return value.replace(value.trim(), exact);
   return value;
+}
+
+export function translateDatabaseContent(value: string, language: Language): string {
+  if (language === "en" || !value.trim()) return value;
+  const translated = translateText(value, language);
+  return translated === value ? "" : translated;
 }
 
 const translatableAttributes = ["aria-label", "aria-description", "title", "placeholder", "alt"] as const;

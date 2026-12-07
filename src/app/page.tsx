@@ -5,11 +5,13 @@ import json_route from "@/config/json_route.json";
 import { Fetch_to } from "@/utilities";
 import Image from "next/image";
 import AccessibilityWidget from "@/components/accessibility-widget";
-import { getCultureSectionContent, LanguageLocalizer, translateInfoSection, useLanguagePreference } from "@/lib/language";
+import { getCultureSectionContent, LanguageLocalizer, translateDatabaseContent, translateInfoSection, useLanguagePreference } from "@/lib/language";
+import { getDatabaseFieldTranslation } from "@/lib/database-translations";
 
 type Transportation = {
   type: string;
   description: string;
+  description_fil?: string;
 };
 
 type Destination = {
@@ -17,7 +19,9 @@ type Destination = {
   name: string;
   location: string;
   description: string;
+  description_fil?: string;
   history: string;
+  history_fil?: string;
   images: string[];
   iframeLink: string;
   facebookPage: string;
@@ -25,6 +29,9 @@ type Destination = {
   transportations: Transportation[];
   productsAndServices?: string;
   information?: string;
+  information_fil?: string;
+  productsAndServicesFil?: string;
+  accommodationsAndServicesFil?: string;
   accommodationsAndServices?: string;
 };
 
@@ -184,6 +191,7 @@ type NewsItem = {
   id: number;
   title: string;
   text: string;
+  text_fil: string;
   date: string;
   locationsType: string;
   locationId: number | null;
@@ -194,6 +202,7 @@ type EventItem = {
   id: number;
   title: string;
   text: string;
+  text_fil: string;
   image: string;
   date: string;       // formatted display date, e.g. "JUN 25"
   rawDate: string;    // original date string, for sorting
@@ -206,7 +215,9 @@ type PublishedFestival = {
   name: string;
   image_url: string | null;
   short_description: string;
+  short_description_fil?: string;
   details: string;
+  details_fil?: string;
   status: "published" | "draft";
   featured: boolean;
   created_at: string;
@@ -219,7 +230,9 @@ function festivalAsDestination(festival: PublishedFestival): Destination {
     name: festival.name,
     location: "Pontevedra, Negros Occidental",
     description: festival.short_description,
+    description_fil: festival.short_description_fil,
     history: festival.details,
+    history_fil: festival.details_fil,
     images: festival.image_url ? [festival.image_url] : [],
     iframeLink: "",
     facebookPage: "",
@@ -565,15 +578,20 @@ export default function Home() {
                   name: (row.name as string) ?? "",
                   location: (row.locations as string) ?? "",
                   description: (row.about as string) ?? "",
+                  description_fil: (row.about_fil as string) || getDatabaseFieldTranslation(category, row.id as number, "about"),
                   history: (row.history as string) ?? "",
+                  history_fil: (row.history_fil as string) || getDatabaseFieldTranslation(category, row.id as number, "history"),
                   images: parseImages(row.image_src),
                   iframeLink: (row.iframe_link as string) ?? "",
                   facebookPage: (row.facebook_page as string) ?? "",
                   gmail: (row.gmail as string) ?? "",
                   transportations: parseTransportations(row.transportations),
                   productsAndServices: readOptionalText(row, ["products_and_services", "products_services", "productsAndServices"]),
+                  productsAndServicesFil: readOptionalText(row, ["products_and_services_fil"]),
                   information: readOptionalText(row, ["information", "barangay_information"]),
+                  information_fil: readOptionalText(row, ["information_fil"]),
                   accommodationsAndServices: readOptionalText(row, ["accommodations_and_services", "accommodations_services", "facilities", "amenities"]),
+                  accommodationsAndServicesFil: readOptionalText(row, ["accommodations_and_services_fil"]),
                 }))
               );
             }
@@ -593,6 +611,7 @@ export default function Home() {
               id: row.id as number,
               title: (row.located_in as string) ?? (row.locations_type as string) ?? "Update",
               text: (row.description as string) ?? "",
+              text_fil: (row.description_fil as string) ?? "",
               date: (row.date as string) ?? (row.created_at as string) ?? "",
               locationsType: (row.locations_type as string) ?? "",
               locationId: (() => {
@@ -621,6 +640,7 @@ export default function Home() {
               id: row.id as number,
               title: (row.located_in as string) ?? locationsType ?? "Event",
               text: (row.description as string) ?? "",
+              text_fil: (row.description_fil as string) ?? "",
               image: typeof row.image_src === "string" ? row.image_src : Array.isArray(row.image_src) ? String(row.image_src[0] ?? "") : "",
               date: rawDate
                 ? new Date(rawDate).toLocaleDateString("en-US", { month: "short", day: "2-digit" }).toUpperCase()
@@ -756,8 +776,11 @@ export default function Home() {
   const isResortDestination = selectedDestination?.category === "Resort";
   const isBeachDestination = selectedDestination?.category === "Beaches";
   const isResortOrBeachDestination = isResortDestination || isBeachDestination;
-  const destinationText = (key: string, value: string | null | undefined) => {
-    const safeValue = typeof value === "string" && value.trim().length > 0 ? value : "No description available.";
+  const destinationText = (key: string, value: string | null | undefined, translatedValue?: string | null) => {
+    const originalValue = typeof value === "string" && value.trim().length > 0 ? value : "No description available.";
+    const safeValue = language === "fil"
+      ? translatedValue?.trim() || translateDatabaseContent(originalValue, language) || originalValue
+      : originalValue;
     const expanded = expandedDestinationText[key] ?? false;
     const shouldCollapse = safeValue.length > 300;
     const displayValue = shouldCollapse && !expanded ? `${safeValue.slice(0, 300).trimEnd()}…` : safeValue;
@@ -894,10 +917,10 @@ export default function Home() {
       <header className="sticky top-0 z-50 bg-[#0a7137] text-white shadow-sm">
         {/* Top nav bar - white, holds the menu, search, and mobile toggle */}
         <div className="border-b border-white/15 px-5 lg:px-10 xl:px-20">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 py-2 lg:gap-4 lg:gap-y-2 lg:py-1.5">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 py-2 2xl:flex-nowrap 2xl:gap-2 2xl:py-1.5">
             <a
               href="#home"
-              className="min-w-0 flex-1 truncate text-xs font-black uppercase tracking-wide text-white sm:text-sm lg:w-[240px] lg:flex-none lg:whitespace-normal lg:leading-tight lg:text-base"
+              className="min-w-0 flex-1 whitespace-normal text-xs font-black uppercase leading-tight tracking-wide text-white sm:text-sm 2xl:w-40 2xl:flex-none 2xl:text-sm"
               aria-label="Home"
             >
               TOURISM SMARTHERITAGE PONTEVEDRA
@@ -906,7 +929,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((currentValue) => !currentValue)}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-white/30 text-white transition hover:bg-white/10 focus-visible:outline-white lg:hidden"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-white/30 text-white transition hover:bg-white/10 focus-visible:outline-white 2xl:hidden"
               aria-label="Toggle main navigation"
               aria-expanded={isMobileMenuOpen}
               aria-controls="primary-navigation"
@@ -921,31 +944,31 @@ export default function Home() {
             <div
               className={`${
                 isMobileMenuOpen ? "flex" : "hidden"
-              } fixed inset-x-0 bottom-0 top-[3.75rem] z-[60] min-h-0 w-full min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#0a7137] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 [scrollbar-width:thin] lg:static lg:order-none lg:flex lg:min-w-0 lg:flex-1 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-x-3 lg:gap-y-2 lg:overflow-visible lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-0`}
+              } fixed inset-x-0 bottom-0 top-[3.75rem] z-[60] min-h-0 w-full min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#0a7137] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 [scrollbar-width:thin] 2xl:static 2xl:order-none 2xl:flex 2xl:min-w-0 2xl:flex-1 2xl:flex-row 2xl:flex-nowrap 2xl:items-center 2xl:justify-end 2xl:gap-x-1 2xl:overflow-visible 2xl:border-0 2xl:bg-transparent 2xl:px-0 2xl:pb-0 2xl:pt-0`}
               id="primary-navigation"
             >
-              <ul className="flex flex-col gap-1 text-[15px] text-white lg:min-w-0 lg:flex-1 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-1">
+              <ul className={`flex flex-col gap-1 text-[15px] text-white 2xl:min-w-0 2xl:flex-1 2xl:flex-row 2xl:flex-nowrap 2xl:items-center 2xl:gap-0 ${language === "en" ? "2xl:justify-between" : "2xl:justify-end"}`}>
                 {menuItems.map((item) => (
                   <li
-                    className="group relative"
+                    className="group relative shrink-0"
                     key={item.label}
                   >
                     <a
-                      className="flex min-h-11 items-center justify-between gap-2 rounded-sm px-3 font-semibold text-white transition hover:bg-white/10 hover:text-white lg:min-h-9 lg:justify-start lg:px-2"
+                      className="flex min-h-11 items-center justify-between gap-1 whitespace-nowrap rounded-sm px-3 font-semibold text-white transition hover:bg-white/10 hover:text-white 2xl:min-h-9 2xl:justify-start 2xl:gap-1 2xl:px-0.5"
                       href={item.href}
                       onClick={() => {
                         handleInfoNavigation(item.href);
                         setIsMobileMenuOpen(false);
                       }}
                     >
-                      <span className="lg:max-w-[130px] lg:whitespace-normal lg:leading-tight">{item.label}</span>
+                      <span className="whitespace-nowrap 2xl:leading-tight">{item.label}</span>
                       <span className="text-[10px] leading-none text-[#0b6d36]">▾</span>
                     </a>
-                    <ul className="grid border-l-4 border-white/30 bg-white/10 py-1 pl-2 lg:absolute lg:left-0 lg:top-full lg:z-40 lg:w-56 lg:border-l-0 lg:border-t-4 lg:border-[#0b6d36] lg:bg-white lg:pl-0 lg:shadow-xl lg:transition-opacity lg:invisible lg:opacity-0 lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100">
+                    <ul className="grid border-l-4 border-white/30 bg-white/10 py-1 pl-2 2xl:absolute 2xl:left-0 2xl:top-full 2xl:z-40 2xl:w-56 2xl:border-l-0 2xl:border-t-4 2xl:border-[#0b6d36] 2xl:bg-white 2xl:pl-0 2xl:shadow-xl 2xl:transition-opacity 2xl:invisible 2xl:opacity-0 2xl:group-hover:visible 2xl:group-hover:opacity-100 2xl:group-focus-within:visible 2xl:group-focus-within:opacity-100">
                       {item.links.map(([label, href]) => (
                         <li key={label}>
                           <a
-                            className={`block min-h-11 px-4 py-3 text-sm text-white hover:bg-white/15 focus-visible:outline-white lg:min-h-0 lg:py-3 lg:text-[#0b6d36] lg:hover:bg-[#f2f6f3] ${selectedMenuChoice === `${item.label}:${label}` ? "font-semibold underline" : ""}`}
+                            className={`block min-h-11 px-4 py-3 text-sm text-white hover:bg-white/15 focus-visible:outline-white 2xl:min-h-0 2xl:py-3 2xl:text-[#0b6d36] 2xl:hover:bg-[#f2f6f3] ${selectedMenuChoice === `${item.label}:${label}` ? "font-semibold underline" : ""}`}
                             href={href}
                             onClick={() => {
                               handleInfoNavigation(href);
@@ -962,8 +985,8 @@ export default function Home() {
                 ))}
               </ul>
 
-              <div className="flex w-full min-w-0 items-center justify-end gap-2 lg:w-auto lg:flex-none">
-              <div className="relative min-w-0 flex-1 lg:w-64 lg:flex-none">
+              <div className="flex w-full min-w-0 items-center justify-end gap-2 2xl:w-auto 2xl:flex-none">
+              <div className="relative min-w-0 flex-1 2xl:w-48 2xl:flex-none">
                 <form
                   className="flex h-11 w-full min-w-0 border border-[#d8d8d8] bg-white"
                   onSubmit={handleSearchSubmit}
@@ -1128,7 +1151,7 @@ export default function Home() {
                         {featuredFestival.featured ? "Featured Festival" : "Discover Pontevedra"}
                       </p>
                       <h3 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">{featuredFestival.name}</h3>
-                      <p className="mt-5 max-w-2xl text-base leading-7 text-white/90 sm:text-lg sm:leading-8">{featuredFestival.short_description}</p>
+                      <p className="mt-5 max-w-2xl text-base leading-7 text-white/90 sm:text-lg sm:leading-8">{language === "fil" ? featuredFestival.short_description_fil || translateDatabaseContent(featuredFestival.short_description, language) || featuredFestival.short_description : featuredFestival.short_description}</p>
                       <button
                         type="button"
                         onClick={() => openDestinationDetails(festivalAsDestination(featuredFestival), "Festival")}
@@ -1159,7 +1182,7 @@ export default function Home() {
                           </div>
                           <div className="p-5 sm:p-6">
                             <h4 className="text-xl font-bold tracking-tight text-[#18352a]">{festival.name}</h4>
-                            <p className="mt-3 min-h-12 text-sm leading-6 text-[#68756d]">{festival.short_description}</p>
+                            <p className="mt-3 min-h-12 text-sm leading-6 text-[#68756d]">{language === "fil" ? festival.short_description_fil || translateDatabaseContent(festival.short_description, language) || festival.short_description : festival.short_description}</p>
                             <button
                               type="button"
                               onClick={() => openDestinationDetails(festivalAsDestination(festival), "Festival")}
@@ -1213,9 +1236,10 @@ export default function Home() {
                     cultureContent.closing,
                   ].join("\n\n")
                 : "";
+              const translatedSectionText = translateInfoSection(id, text, language);
               const displayText = id === "culture"
-                ? `${translateInfoSection(id, text, language)}\n\n${cultureAdditionalText}`
-                : text;
+                ? `${translatedSectionText}\n\n${cultureAdditionalText}`
+                : translatedSectionText;
               const hasMoreText = displayText.length > previewLength;
 
               return (
@@ -1381,7 +1405,7 @@ export default function Home() {
                     <div className="p-6">
                       <p className="text-sm font-black uppercase tracking-[0.16em] text-[#0b6d36]">{item.location}</p>
                       <h3 className="mt-3 text-2xl font-black text-[#161616]">{item.name}</h3>
-                      <p className="mt-3 min-h-20 text-base leading-7 text-[#666666]">{item.description}</p>
+                      <p className="mt-3 min-h-20 text-base leading-7 text-[#666666]">{language === "fil" ? item.description_fil || translateDatabaseContent(item.description, language) || item.description : item.description}</p>
                       <div className="mt-6 flex flex-wrap gap-3">
                         
                         <button
@@ -1522,7 +1546,7 @@ export default function Home() {
                     <div className="min-w-0 flex-1 py-1">
                       {displayDate ? <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#0b6d36]">{displayDate}</p> : null}
                       <h3 className="mt-1 line-clamp-2 text-base font-extrabold leading-snug text-[#123126] sm:text-lg">{news.title}</h3>
-                      {news.text ? <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#5f6d65] sm:text-sm">{news.text}</p> : null}
+                      {news.text ? <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#5f6d65] sm:text-sm">{language === "fil" ? news.text_fil || translateDatabaseContent(news.text, language) || news.text : news.text}</p> : null}
                     </div>
                     <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full border border-[#d9e9de] text-lg leading-none text-[#0b6d36] transition group-hover:border-[#0b6d36] group-hover:bg-[#0b6d36] group-hover:text-white">›</span>
                   </article>
@@ -1564,7 +1588,7 @@ export default function Home() {
                         <div className="min-w-0 flex-1">
                           <h3 className="line-clamp-2 text-base font-extrabold leading-snug text-[#123126] sm:text-lg">{event.title}</h3>
                           <p className="mt-1 line-clamp-1 text-[10px] font-bold uppercase tracking-wide text-[#0b6d36] sm:text-xs">{location?.location || event.locationsType || "Pontevedra"}</p>
-                          {event.text ? <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#5f6d65] sm:text-sm">{event.text}</p> : null}
+                          {event.text ? <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#5f6d65] sm:text-sm">{language === "fil" ? event.text_fil || translateDatabaseContent(event.text, language) || event.text : event.text}</p> : null}
                         </div>
                       </div>
                     </div>
@@ -1741,31 +1765,31 @@ export default function Home() {
                 <div className="grid content-start gap-6">
                   <section>
                     <h3 className="text-sm font-black uppercase tracking-[0.16em] text-[#123126]">Description</h3>
-                    {destinationText(`description-${selectedDestination.id}`, selectedDestination.description || "Information not available.")}
+                  {destinationText(`description-${selectedDestination.id}`, selectedDestination.description || "Information not available.", selectedDestination.description_fil)}
                   </section>
                   {selectedDestination.history ? (
                     <section>
                       <h3 className="text-sm font-black uppercase tracking-[0.16em] text-[#123126]">History</h3>
-                      {destinationText(`history-${selectedDestination.id}`, selectedDestination.history)}
+                      {destinationText(`history-${selectedDestination.id}`, selectedDestination.history, selectedDestination.history_fil)}
                     </section>
                   ) : null}
 
                   {isCafeDestination && selectedDestination.productsAndServices ? (
                     <section>
                       <h3 className="text-sm font-black uppercase tracking-[0.16em] text-[#123126]">Products and Services</h3>
-                      {destinationText(`products-${selectedDestination.id}`, selectedDestination.productsAndServices)}
+                      {destinationText(`products-${selectedDestination.id}`, selectedDestination.productsAndServices, selectedDestination.productsAndServicesFil)}
                     </section>
                   ) : null}
                   {isBarangayDestination && selectedDestination.information ? (
                     <section>
                       <h3 className="text-sm font-black uppercase tracking-[0.16em] text-[#123126]">Information</h3>
-                      {destinationText(`information-${selectedDestination.id}`, selectedDestination.information)}
+                      {destinationText(`information-${selectedDestination.id}`, selectedDestination.information, selectedDestination.information_fil)}
                     </section>
                   ) : null}
                   {isResortOrBeachDestination && selectedDestination.accommodationsAndServices ? (
                     <section>
                       <h3 className="text-sm font-black uppercase tracking-[0.16em] text-[#123126]">Accommodations and Services</h3>
-                      {destinationText(`accommodations-${selectedDestination.id}`, selectedDestination.accommodationsAndServices)}
+                      {destinationText(`accommodations-${selectedDestination.id}`, selectedDestination.accommodationsAndServices, selectedDestination.accommodationsAndServicesFil)}
                     </section>
                   ) : null}
                 </div>
@@ -1821,7 +1845,7 @@ export default function Home() {
                             <span className="inline-flex rounded bg-[#0b6d36]/10 px-2 py-0.5 text-xs font-black uppercase text-[#0b6d36]">
                               {t.type}
                             </span>
-                            <p className="mt-2 text-sm leading-6 text-[#555555]">{t.description}</p>
+                            <p className="mt-2 text-sm leading-6 text-[#555555]">{language === "fil" ? t.description_fil || translateDatabaseContent(t.description, language) || t.description : t.description}</p>
                           </div>
                         ))}
                       </div>

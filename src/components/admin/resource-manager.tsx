@@ -7,6 +7,7 @@ import SideBar from "./sidebar";
 type Transportation = {
   type: string;
   description: string;
+  description_fil?: string;
 };
 
 type ResourceRecord = {
@@ -17,10 +18,15 @@ type ResourceRecord = {
   gmail: string;
   transportations: Transportation[] | string | null;
   about: string;
+  about_fil?: string;
   history: string;
+  history_fil?: string;
   products_and_services?: string;
+  products_and_services_fil?: string;
   information?: string;
+  information_fil?: string;
   accommodations_and_services?: string;
+  accommodations_and_services_fil?: string;
   image_src: string | string[] | null;
   iframe_link: string;
 };
@@ -41,10 +47,15 @@ type ResourceForm = {
   gmail: string;
   transportations: Transportation[];
   about: string;
+  about_fil: string;
   history: string;
+  history_fil: string;
   products_and_services: string;
+  products_and_services_fil: string;
   information: string;
+  information_fil: string;
   accommodations_and_services: string;
+  accommodations_and_services_fil: string;
   image_src: string;
   iframe_link: string;
 };
@@ -56,10 +67,15 @@ const emptyResourceForm: ResourceForm = {
   gmail: "",
   transportations: [{ type: "", description: "" }],
   about: "",
+  about_fil: "",
   history: "",
+  history_fil: "",
   products_and_services: "",
+  products_and_services_fil: "",
   information: "",
+  information_fil: "",
   accommodations_and_services: "",
+  accommodations_and_services_fil: "",
   image_src: "",
   iframe_link: "",
 };
@@ -126,10 +142,15 @@ export default function ResourceManager({
         ? parseTransportations(record.transportations)
         : [{ type: "", description: "" }],
       about: record.about,
+      about_fil: record.about_fil ?? "",
       history: record.history ?? "",
+      history_fil: record.history_fil ?? "",
       products_and_services: record.products_and_services ?? "",
+      products_and_services_fil: record.products_and_services_fil ?? "",
       information: record.information ?? "",
+      information_fil: record.information_fil ?? "",
       accommodations_and_services: record.accommodations_and_services ?? "",
+      accommodations_and_services_fil: record.accommodations_and_services_fil ?? "",
       image_src: Array.isArray(record.image_src) ? record.image_src.join(", ") : record.image_src ?? "",
       iframe_link: record.iframe_link,
     });
@@ -204,8 +225,11 @@ export default function ResourceManager({
     try {
       const {
         products_and_services,
+        products_and_services_fil,
         information,
+        information_fil,
         accommodations_and_services,
+        accommodations_and_services_fil,
         image_src: _imageSrc,
         ...baseFields
       } = form;
@@ -215,9 +239,10 @@ export default function ResourceManager({
         category: title,
         ...baseFields,
         ...(title === "Cafe" ? { products_and_services } : {}),
-        ...(title === "Barangay" ? { information } : {}),
+        ...(title === "Cafe" ? { products_and_services_fil } : {}),
+        ...(title === "Barangay" ? { information, information_fil } : {}),
         ...(["Resort", "Beaches"].includes(title)
-          ? { accommodations_and_services }
+          ? { accommodations_and_services, accommodations_and_services_fil }
           : {}),
         transportations: JSON.stringify(form.transportations),
       });
@@ -447,6 +472,16 @@ export default function ResourceManager({
                         />
                       </label>
 
+                      <label className="flex flex-col gap-2 sm:col-span-2">
+                        Paglalarawan sa Tagalog
+                        <textarea
+                          value={transportation.description_fil ?? ""}
+                          onChange={(event) => updateTransportation(index, "description_fil", event.target.value)}
+                          className="min-h-20 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                          placeholder="Salin sa Tagalog ng paglalarawan ng transportasyon"
+                        />
+                      </label>
+
                       <button
                         type="button"
                         onClick={() => removeTransportation(index)}
@@ -472,6 +507,16 @@ export default function ResourceManager({
               </label>
 
               <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
+                Tungkol Dito (Tagalog)
+                <textarea
+                  value={form.about_fil}
+                  onChange={(event) => updateField("about_fil", event.target.value)}
+                  className="min-h-28 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                  placeholder="Ilagay ang salin sa Tagalog ng paglalarawan."
+                />
+              </label>
+
+              <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
                 History of This Place
                 <textarea
                   value={form.history}
@@ -481,7 +526,18 @@ export default function ResourceManager({
                 />
               </label>
 
+              <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
+                Kasaysayan ng Lugar (Tagalog)
+                <textarea
+                  value={form.history_fil}
+                  onChange={(event) => updateField("history_fil", event.target.value)}
+                  className="min-h-28 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                  placeholder="Ilagay ang salin sa Tagalog ng kasaysayan."
+                />
+              </label>
+
               {title === "Cafe" ? (
+                <>
                 <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
                   Products and Services
                   <textarea
@@ -491,8 +547,14 @@ export default function ResourceManager({
                     placeholder="Confirmed products and services"
                   />
                 </label>
+                <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
+                  Mga Produkto at Serbisyo (Tagalog)
+                  <textarea value={form.products_and_services_fil} onChange={(event) => updateField("products_and_services_fil", event.target.value)} className="min-h-28 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+                </label>
+                </>
               ) : null}
               {title === "Barangay" ? (
+                <>
                 <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
                   Barangay Information
                   <textarea
@@ -502,8 +564,14 @@ export default function ResourceManager({
                     placeholder="Relevant information about this barangay"
                   />
                 </label>
+                <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
+                  Impormasyon ng Barangay (Tagalog)
+                  <textarea value={form.information_fil} onChange={(event) => updateField("information_fil", event.target.value)} className="min-h-28 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+                </label>
+                </>
               ) : null}
               {["Resort", "Beaches"].includes(title) ? (
+                <>
                 <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
                   Accommodations and Services
                   <textarea
@@ -513,6 +581,11 @@ export default function ResourceManager({
                     placeholder="Confirmed facilities, fees, and services"
                   />
                 </label>
+                <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
+                  Matutuluyan at Serbisyo (Tagalog)
+                  <textarea value={form.accommodations_and_services_fil} onChange={(event) => updateField("accommodations_and_services_fil", event.target.value)} className="min-h-28 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+                </label>
+                </>
               ) : null}
 
               <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 sm:col-span-2">

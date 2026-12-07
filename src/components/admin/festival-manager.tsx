@@ -11,19 +11,23 @@ type Festival = {
   image_url: string | null;
   image_path: string | null;
   short_description: string;
+  short_description_fil: string;
   details: string;
+  details_fil: string;
   status: "published" | "draft";
   featured: boolean;
   created_at: string;
   updated_at: string;
 };
 
-type FestivalForm = Pick<Festival, "name" | "short_description" | "details" | "status" | "featured">;
+type FestivalForm = Pick<Festival, "name" | "short_description" | "short_description_fil" | "details" | "details_fil" | "status" | "featured">;
 
 const emptyForm: FestivalForm = {
   name: "",
   short_description: "",
+  short_description_fil: "",
   details: "",
+  details_fil: "",
   status: "draft",
   featured: false,
 };
@@ -94,7 +98,9 @@ export default function FestivalManager() {
     setForm({
       name: festival.name,
       short_description: festival.short_description,
+      short_description_fil: festival.short_description_fil ?? "",
       details: festival.details,
+      details_fil: festival.details_fil ?? "",
       status: festival.status,
       featured: festival.featured,
     });
@@ -136,7 +142,9 @@ export default function FestivalManager() {
       ...(editing ? { id: editing.id } : {}),
       name: form.name,
       short_description: form.short_description,
+      short_description_fil: form.short_description_fil,
       details: form.details,
+      details_fil: form.details_fil,
       status: form.status,
       featured: String(form.featured),
     };
@@ -278,8 +286,14 @@ export default function FestivalManager() {
             <label className="grid gap-2 text-sm font-medium text-zinc-700">Short Description
               <textarea required maxLength={500} rows={3} value={form.short_description} onChange={(event) => setForm((current) => ({ ...current, short_description: event.target.value }))} className="rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
             </label>
+            <label className="grid gap-2 text-sm font-medium text-zinc-700">Maikling Paglalarawan (Tagalog)
+              <textarea maxLength={500} rows={3} value={form.short_description_fil} onChange={(event) => setForm((current) => ({ ...current, short_description_fil: event.target.value }))} className="rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+            </label>
             <label className="grid gap-2 text-sm font-medium text-zinc-700">Full Description / Festival Details
               <textarea required rows={6} value={form.details} onChange={(event) => setForm((current) => ({ ...current, details: event.target.value }))} className="rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+            </label>
+            <label className="grid gap-2 text-sm font-medium text-zinc-700">Buong Paglalarawan / Detalye ng Pista (Tagalog)
+              <textarea rows={6} value={form.details_fil} onChange={(event) => setForm((current) => ({ ...current, details_fil: event.target.value }))} className="rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
             </label>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-2 text-sm font-medium text-zinc-700">Status

@@ -24,6 +24,7 @@ export async function POST(req: NextRequest) {
   let locations_type: string;
   let selected_location_id: number;
   let description: string;
+  let description_fil: string;
   let date: string;
   let image: File | null = null;
 
@@ -34,13 +35,14 @@ export async function POST(req: NextRequest) {
     locations_type = String(form.get("locations_type") ?? "");
     selected_location_id = Number(form.get("selected_location_id"));
     description = String(form.get("description") ?? "");
+    description_fil = String(form.get("description_fil") ?? "");
     date = String(form.get("date") ?? "");
     const uploaded = form.get("file");
     image = uploaded instanceof File && uploaded.size > 0 ? uploaded : null;
   } else {
     const payload = await req.json();
     id = payload.id !== undefined && payload.id !== null && payload.id !== "" ? Number(payload.id) : null;
-    ({ locations_type, selected_location_id, description, date } = payload);
+    ({ locations_type, selected_location_id, description, date, description_fil } = payload);
   }
 
   const table = categoryTableMap[locations_type];
@@ -97,6 +99,7 @@ export async function POST(req: NextRequest) {
       locations_type,
       located_in: locationRow.name,
       description,
+      description_fil: description_fil ?? "",
       [fkColumn]: selected_location_id,
       date,
     };

@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 type Transportation = {
   type: string;
   description: string;
+  description_fil?: string;
 };
 
 type ApiResponseData = {
@@ -32,10 +33,15 @@ const emptyForm = {
   gmail: "",
   transportations: [{ type: "", description: "" }] as Transportation[],
   about: "",
+  about_fil: "",
   history: "",
+  history_fil: "",
   products_and_services: "",
+  products_and_services_fil: "",
   information: "",
+  information_fil: "",
   accommodations_and_services: "",
+  accommodations_and_services_fil: "",
   iframe_link: "",
 };
 
@@ -134,11 +140,14 @@ export default function AddLocationsPage() {
       gmail: form.gmail,
       transportations: JSON.stringify(form.transportations),
       about: form.about,
+      about_fil: form.about_fil,
       history: form.history,
+      history_fil: form.history_fil,
       ...(form.category === "Cafe" ? { products_and_services: form.products_and_services } : {}),
-      ...(form.category === "Barangay" ? { information: form.information } : {}),
+      ...(form.category === "Cafe" ? { products_and_services_fil: form.products_and_services_fil } : {}),
+      ...(form.category === "Barangay" ? { information: form.information, information_fil: form.information_fil } : {}),
       ...(["Resort", "Beaches"].includes(form.category)
-        ? { accommodations_and_services: form.accommodations_and_services }
+        ? { accommodations_and_services: form.accommodations_and_services, accommodations_and_services_fil: form.accommodations_and_services_fil }
         : {}),
       iframe_link: form.iframe_link,
     });
@@ -284,6 +293,11 @@ export default function AddLocationsPage() {
                     />
                   </label>
 
+                  <label className="flex flex-col gap-2 sm:col-span-2">
+                    Paglalarawan sa Tagalog
+                    <textarea value={transportation.description_fil ?? ""} onChange={(event) => updateTransportation(index, "description_fil", event.target.value)} className="min-h-20 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100" placeholder="Salin sa Tagalog" />
+                  </label>
+
                   <button
                     type="button"
                     onClick={() => removeTransportation(index)}
@@ -309,6 +323,11 @@ export default function AddLocationsPage() {
           </label>
 
           <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
+            Tungkol Dito (Tagalog)
+            <textarea value={form.about_fil} onChange={(event) => updateField("about_fil", event.target.value)} className="min-h-28 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100" placeholder="Salin sa Tagalog ng paglalarawan." />
+          </label>
+
+          <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
             History of This Place
             <textarea
               value={form.history}
@@ -318,7 +337,13 @@ export default function AddLocationsPage() {
             />
           </label>
 
+          <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
+            Kasaysayan ng Lugar (Tagalog)
+            <textarea value={form.history_fil} onChange={(event) => updateField("history_fil", event.target.value)} className="min-h-28 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100" placeholder="Salin sa Tagalog ng kasaysayan." />
+          </label>
+
           {form.category === "Cafe" ? (
+            <>
             <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
               Products and Services
               <textarea
@@ -328,9 +353,15 @@ export default function AddLocationsPage() {
                 placeholder="Add only confirmed products and services."
               />
             </label>
+            <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
+              Mga Produkto at Serbisyo (Tagalog)
+              <textarea value={form.products_and_services_fil} onChange={(event) => updateField("products_and_services_fil", event.target.value)} className="min-h-28 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+            </label>
+            </>
           ) : null}
 
           {form.category === "Barangay" ? (
+            <>
             <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
               Barangay Information
               <textarea
@@ -340,9 +371,15 @@ export default function AddLocationsPage() {
                 placeholder="Add relevant information about this barangay."
               />
             </label>
+            <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
+              Impormasyon ng Barangay (Tagalog)
+              <textarea value={form.information_fil} onChange={(event) => updateField("information_fil", event.target.value)} className="min-h-28 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+            </label>
+            </>
           ) : null}
 
           {form.category === "Resort" || form.category === "Beaches" ? (
+            <>
             <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
               Accommodations and Services
               <textarea
@@ -352,6 +389,11 @@ export default function AddLocationsPage() {
                 placeholder="Add confirmed facilities, fees, or services."
               />
             </label>
+            <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700 lg:col-span-3">
+              Matutuluyan at Serbisyo (Tagalog)
+              <textarea value={form.accommodations_and_services_fil} onChange={(event) => updateField("accommodations_and_services_fil", event.target.value)} className="min-h-28 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+            </label>
+            </>
           ) : null}
 
           <div className="flex flex-col gap-2 text-sm font-medium text-zinc-700 sm:col-span-2 lg:col-span-3">

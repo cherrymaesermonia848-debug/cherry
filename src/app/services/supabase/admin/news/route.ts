@@ -20,7 +20,7 @@ const categoryTableMap: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
-  const { id, locations_type, selected_location_id, description } = await req.json();
+  const { id, locations_type, selected_location_id, description, description_fil } = await req.json();
 
   const table = categoryTableMap[locations_type];
   const fkColumn = categoryColumnMap[locations_type];
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
       );
       const { data, error } = await supabaseServer
         .from("news")
-        .update({ ...clearedLocationRefs, locations_type, located_in: locationRow.name, description, [fkColumn]: selected_location_id })
+        .update({ ...clearedLocationRefs, locations_type, located_in: locationRow.name, description, description_fil: description_fil ?? "", [fkColumn]: selected_location_id })
         .eq("id", id)
         .select()
         .single();
@@ -74,6 +74,7 @@ export async function POST(req: NextRequest) {
         locations_type,
         located_in: locationRow.name,
         description,
+        description_fil: description_fil ?? "",
         [fkColumn]: selected_location_id,
       }])
       .select();

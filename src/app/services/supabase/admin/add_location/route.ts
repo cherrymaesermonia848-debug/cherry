@@ -19,11 +19,16 @@ export async function POST(params: NextRequest) {
   const gmail = form.get("gmail") as string;
   const transportations = form.get("transportations") as string;
   const about = form.get("about") as string;
+  const about_fil = (form.get("about_fil") as string) ?? "";
   const history = (form.get("history") as string) ?? "";
+  const history_fil = (form.get("history_fil") as string) ?? "";
   const iframe_link = form.get("iframe_link") as string;
   const products_and_services = (form.get("products_and_services") as string) ?? "";
   const information = (form.get("information") as string) ?? "";
   const accommodations_and_services = (form.get("accommodations_and_services") as string) ?? "";
+  const products_and_services_fil = (form.get("products_and_services_fil") as string) ?? "";
+  const information_fil = (form.get("information_fil") as string) ?? "";
+  const accommodations_and_services_fil = (form.get("accommodations_and_services_fil") as string) ?? "";
 
   // Fetch_toFile appends every selected File under the same "file" key
   const images = form.getAll("file") as File[];
@@ -78,10 +83,13 @@ export async function POST(params: NextRequest) {
           gmail,
           transportations,
           about,
+          about_fil,
           history,
+          history_fil,
           ...(category === "Cafe" ? { products_and_services } : {}),
-          ...(category === "Barangay" ? { information } : {}),
-          ...(["Resort", "Beaches"].includes(category) ? { accommodations_and_services } : {}),
+          ...(category === "Cafe" ? { products_and_services_fil } : {}),
+          ...(category === "Barangay" ? { information, information_fil } : {}),
+          ...(["Resort", "Beaches"].includes(category) ? { accommodations_and_services, accommodations_and_services_fil } : {}),
           image_src: imageUrls,
           iframe_link,
           image_dir: imageDirs,
