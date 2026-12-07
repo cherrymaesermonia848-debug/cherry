@@ -947,7 +947,7 @@ export default function Home() {
               } fixed inset-x-0 bottom-0 top-[3.75rem] z-[60] min-h-0 w-full min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#0a7137] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 [scrollbar-width:thin] 2xl:static 2xl:order-none 2xl:flex 2xl:min-w-0 2xl:flex-1 2xl:flex-row 2xl:flex-nowrap 2xl:items-center 2xl:justify-end 2xl:gap-x-1 2xl:overflow-visible 2xl:border-0 2xl:bg-transparent 2xl:px-0 2xl:pb-0 2xl:pt-0`}
               id="primary-navigation"
             >
-              <ul className={`flex flex-col gap-1 text-[15px] text-white 2xl:min-w-0 2xl:flex-1 2xl:flex-row 2xl:flex-nowrap 2xl:items-center 2xl:gap-0 ${language === "en" ? "2xl:justify-between" : "2xl:justify-end"}`}>
+              <ul className="mx-auto flex flex-col gap-1 text-[15px] text-white 2xl:flex-none 2xl:flex-row 2xl:flex-nowrap 2xl:items-center 2xl:justify-center 2xl:gap-1">
                 {menuItems.map((item) => (
                   <li
                     className="group relative shrink-0"
