@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ChatbotWidget from "@/components/chatbot-widget";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <a className="skip-to-main" href="#main-content">Skip to main content</a>
         {children}
+        <ChatbotWidget />
       </body>
     </html>
   );

@@ -27,7 +27,7 @@ const defaults: Settings = {
 };
 const storageKey = "pontevedra-accessibility-settings";
 
-export default function AccessibilityWidget({ language, onLanguageChange }: { language: Language; onLanguageChange: (language: Language) => void }) {
+export default function AccessibilityWidget({ language, onLanguageChange, compact = false }: { language: Language; onLanguageChange: (language: Language) => void; compact?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [settings, setSettings] = useState<Settings>(defaults);
@@ -176,10 +176,11 @@ export default function AccessibilityWidget({ language, onLanguageChange }: { la
         </section>,
         document.body,
       ) : null}
-      <div className="relative flex w-[60px] justify-center pt-1">
-        <span aria-hidden="true" className="absolute left-1/2 top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-t-sm border border-white bg-[#0875c9] px-1 py-0.5 text-[10px] font-black leading-3 text-white shadow">CTRL+F2</span>
-        <button ref={triggerRef} type="button" aria-label={isOpen ? t("Close accessibility settings") : t("Open accessibility settings")} aria-expanded={isOpen} aria-controls="accessibility-panel" onClick={togglePanel} className="grid h-14 w-[60px] place-items-center rounded-b-2xl rounded-t-sm border-2 border-white bg-[#0875c9] text-white shadow-lg transition hover:bg-[#0564ad] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-blue-800">
-          <svg viewBox="0 0 48 48" aria-hidden="true" className="h-8 w-8 fill-current"><circle cx="24" cy="8" r="5" /><path d="M8 15.5c0-1.2 1.2-2.1 2.4-1.8L24 17l13.6-3.3c1.2-.3 2.4.6 2.4 1.8s-.8 2.1-2 2.4L27 20.7v5.1l8.2 5.4c.9.6 1.2 1.8.6 2.8-.6.9-1.8 1.2-2.8.6L26 30v6.3l3.5 8.3c.5 1.1 0 2.3-1.1 2.8-1.1.5-2.3 0-2.8-1.1L24 41.2l-1.6 5.1c-.4 1.1-1.6 1.7-2.7 1.3s-1.7-1.6-1.3-2.7l3.4-8.6V30l-6.7 4.8c-1 .7-2.2.5-2.9-.4-.7-1-.5-2.2.4-2.9l8-5.7v-5.1l-11-2.8c-1-.3-1.6-1.3-1.6-2.4Z" /></svg>
+      <div className={`accessibility-widget relative shrink-0 ${compact ? "w-full" : "flex w-[60px] justify-center pt-1"}`}>
+        {!compact && <span aria-hidden="true" className="absolute left-1/2 top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-t-sm border border-white bg-[#0875c9] px-1 py-0.5 text-[10px] font-black leading-3 text-white shadow">CTRL+F2</span>}
+        <button ref={triggerRef} type="button" aria-label={isOpen ? t("Close accessibility settings") : t("Open accessibility settings")} aria-expanded={isOpen} aria-controls="accessibility-panel" onClick={togglePanel} className={compact ? "flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left text-sm text-[#173b29] transition hover:bg-[#f2f6f3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0b6d36]" : "grid h-14 w-[60px] place-items-center rounded-b-2xl rounded-t-sm border-2 border-white bg-[#0875c9] text-white shadow-lg transition hover:bg-[#0564ad] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-blue-800"}>
+          <svg viewBox="0 0 48 48" aria-hidden="true" className={`${compact ? "h-5 w-5 text-[#0b6d36]" : "h-8 w-8"} fill-current`}><circle cx="24" cy="8" r="5" /><path d="M8 15.5c0-1.2 1.2-2.1 2.4-1.8L24 17l13.6-3.3c1.2-.3 2.4.6 2.4 1.8s-.8 2.1-2 2.4L27 20.7v5.1l8.2 5.4c.9.6 1.2 1.8.6 2.8-.6.9-1.8 1.2-2.8.6L26 30v6.3l3.5 8.3c.5 1.1 0 2.3-1.1 2.8-1.1.5-2.3 0-2.8-1.1L24 41.2l-1.6 5.1c-.4 1.1-1.6 1.7-2.7 1.3s-1.7-1.6-1.3-2.7l3.4-8.6V30l-6.7 4.8c-1 .7-2.2.5-2.9-.4-.7-1-.5-2.2.4-2.9l8-5.7v-5.1l-11-2.8c-1-.3-1.6-1.3-1.6-2.4Z" /></svg>
+          {compact && <span>Accessibility</span>}
         </button>
       </div>
     </div>

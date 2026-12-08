@@ -914,22 +914,30 @@ export default function Home() {
   return (
     <LanguageLocalizer language={language}>
     <main id="main-content" tabIndex={-1} className="min-h-screen bg-white text-[#2f2f2f]">
-      <header className="sticky top-0 z-50 bg-[#0a7137] text-white shadow-sm">
+      <header className="sticky top-0 z-50 bg-[#006b35] text-white shadow-sm">
         {/* Top nav bar - white, holds the menu, search, and mobile toggle */}
-        <div className="border-b border-white/15 px-5 lg:px-10 xl:px-20">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 py-2 2xl:flex-nowrap 2xl:gap-2 2xl:py-1.5">
-            <a
-              href="#home"
-              className="min-w-0 flex-1 whitespace-normal text-xs font-black uppercase leading-tight tracking-wide text-white sm:text-sm 2xl:w-40 2xl:flex-none 2xl:text-sm"
-              aria-label="Home"
-            >
-              TOURISM SMARTHERITAGE PONTEVEDRA
+        <div className="px-4 sm:px-6 xl:px-8">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 py-2 xl:flex-nowrap xl:gap-5 xl:py-2">
+            <a href="#home" className="flex min-w-0 shrink-0 items-center gap-3 text-white" aria-label="Municipality of Pontevedra">
+              <span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-[#bb3338] bg-white shadow-sm sm:size-12">
+                <Image src="/logo.png" alt="Municipality of Pontevedra seal" fill sizes="48px" className="object-contain p-1" priority />
+              </span>
+              <span className="relative h-10 w-[calc(100vw-180px)] min-w-[120px] shrink-0 sm:w-[min(17rem,calc(100vw-180px))] xl:w-64">
+                <span aria-hidden="true" className="header-brand-state header-brand-state--primary">
+                  <span className="text-[10px] font-semibold leading-tight sm:text-xs">Republic of the Philippines</span>
+                  <span className="text-lg font-black leading-none tracking-wide sm:text-xl">PONTEVEDRA</span>
+                </span>
+                <span aria-hidden="true" className="header-brand-state header-brand-state--secondary">
+                  <span className="text-[10px] font-black leading-tight tracking-wide sm:text-xs">Tourism</span>
+                  <span className="text-[10px] font-black leading-tight tracking-wide sm:text-xs xl:text-sm">SmartHeritage Pontevedra</span>
+                </span>
+              </span>
             </a>
 
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((currentValue) => !currentValue)}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-white/30 text-white transition hover:bg-white/10 focus-visible:outline-white 2xl:hidden"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-white/30 text-white transition hover:bg-white/10 focus-visible:outline-white xl:hidden"
               aria-label="Toggle main navigation"
               aria-expanded={isMobileMenuOpen}
               aria-controls="primary-navigation"
@@ -944,31 +952,43 @@ export default function Home() {
             <div
               className={`${
                 isMobileMenuOpen ? "flex" : "hidden"
-              } fixed inset-x-0 bottom-0 top-[3.75rem] z-[60] min-h-0 w-full min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#0a7137] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 [scrollbar-width:thin] 2xl:static 2xl:order-none 2xl:flex 2xl:min-w-0 2xl:flex-1 2xl:flex-row 2xl:flex-nowrap 2xl:items-center 2xl:justify-end 2xl:gap-x-1 2xl:overflow-visible 2xl:border-0 2xl:bg-transparent 2xl:px-0 2xl:pb-0 2xl:pt-0`}
+              } fixed inset-x-0 bottom-0 top-[4.25rem] z-[60] min-h-0 w-full min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#006b35] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 [scrollbar-width:thin] xl:static xl:order-none xl:flex xl:min-w-0 xl:flex-1 xl:flex-row xl:flex-nowrap xl:items-center xl:justify-end xl:gap-x-2 xl:overflow-visible xl:border-0 xl:bg-transparent xl:px-0 xl:pb-0 xl:pt-0`}
               id="primary-navigation"
             >
-              <ul className="mx-auto flex flex-col gap-1 text-[15px] text-white 2xl:flex-none 2xl:flex-row 2xl:flex-nowrap 2xl:items-center 2xl:justify-center 2xl:gap-1">
-                {menuItems.map((item) => (
+              <ul className="mx-auto flex flex-col gap-1 text-[15px] text-white xl:mx-0 xl:flex-none xl:flex-row xl:flex-nowrap xl:items-center xl:justify-center xl:gap-1">
+                {menuItems.filter((item) => item.label !== "Where" && item.label !== "Contact Us").map((item) => (
                   <li
                     className="group relative shrink-0"
                     key={item.label}
                   >
                     <a
-                      className="flex min-h-11 items-center justify-between gap-1 whitespace-nowrap rounded-sm px-3 font-semibold text-white transition hover:bg-white/10 hover:text-white 2xl:min-h-9 2xl:justify-start 2xl:gap-1 2xl:px-0.5"
+                      className="flex min-h-11 items-center justify-between gap-2 whitespace-nowrap rounded-md px-3 font-semibold text-white transition hover:bg-white/10 hover:text-white xl:min-h-10 xl:justify-start xl:gap-1.5 xl:px-2"
                       href={item.href}
                       onClick={() => {
                         handleInfoNavigation(item.href);
                         setIsMobileMenuOpen(false);
                       }}
                     >
-                      <span className="whitespace-nowrap 2xl:leading-tight">{item.label}</span>
-                      <span className="text-[10px] leading-none text-[#0b6d36]">▾</span>
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[17px] shrink-0 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        {item.label === "Home" && <><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9M9 20v-7h6v7" /></>}
+                        {item.label === "About Us" && <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>}
+                        {item.label === "Explore" && <><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2.2 5.1-4.8 2 2-4.8z" /></>}
+                        {item.label === "Events" && <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" /></>}
+                        {item.label === "More" && <path d="m7 10 5 5 5-5" />}
+                      </svg>
+                      <span className="whitespace-nowrap xl:leading-tight">{item.label}</span>
                     </a>
-                    <ul className="grid border-l-4 border-white/30 bg-white/10 py-1 pl-2 2xl:absolute 2xl:left-0 2xl:top-full 2xl:z-40 2xl:w-56 2xl:border-l-0 2xl:border-t-4 2xl:border-[#0b6d36] 2xl:bg-white 2xl:pl-0 2xl:shadow-xl 2xl:transition-opacity 2xl:invisible 2xl:opacity-0 2xl:group-hover:visible 2xl:group-hover:opacity-100 2xl:group-focus-within:visible 2xl:group-focus-within:opacity-100">
+                    <ul className="grid border-l-4 border-white/30 bg-white/10 py-1 pl-2 xl:invisible xl:absolute xl:left-0 xl:top-full xl:z-[70] xl:w-56 xl:translate-y-1 xl:rounded-lg xl:border-l-0 xl:border-t-0 xl:bg-white xl:pl-0 xl:opacity-0 xl:shadow-xl xl:transition-all xl:group-hover:visible xl:group-hover:translate-y-0 xl:group-hover:opacity-100 xl:group-focus-within:visible xl:group-focus-within:translate-y-0 xl:group-focus-within:opacity-100">
+                      {item.label === "More" && <li>
+                        <a className="flex min-h-11 items-center gap-3 px-4 py-2 text-sm text-[#173b29] transition hover:bg-[#f2f6f3]" href="#contact" onClick={() => { handleInfoNavigation("#contact"); setIsMobileMenuOpen(false); }}>
+                          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-[#0b6d36]" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>Contact Us
+                        </a>
+                      </li>}
+                      {item.label === "More" && <li><AccessibilityWidget language={language} onLanguageChange={changeLanguage} compact /></li>}
                       {item.links.map(([label, href]) => (
                         <li key={label}>
                           <a
-                            className={`block min-h-11 px-4 py-3 text-sm text-white hover:bg-white/15 focus-visible:outline-white 2xl:min-h-0 2xl:py-3 2xl:text-[#0b6d36] 2xl:hover:bg-[#f2f6f3] ${selectedMenuChoice === `${item.label}:${label}` ? "font-semibold underline" : ""}`}
+                            className={`flex min-h-11 items-center gap-3 px-4 py-2 text-sm text-[#173b29] transition hover:bg-[#f2f6f3] ${selectedMenuChoice === `${item.label}:${label}` ? "font-semibold underline" : ""}`}
                             href={href}
                             onClick={() => {
                               handleInfoNavigation(href);
@@ -976,6 +996,7 @@ export default function Home() {
                               setIsMobileMenuOpen(false);
                             }}
                           >
+                            {item.label === "More" && <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-[#0b6d36]" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{label === "Admin Sign in" ? <><path d="M7 10V7a5 5 0 0 1 10 0v3" /><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M12 14v3" /></> : <><path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h8M8 17h5" /></>}</svg>}
                             {label}
                           </a>
                         </li>
@@ -985,10 +1006,10 @@ export default function Home() {
                 ))}
               </ul>
 
-              <div className="flex w-full min-w-0 items-center justify-end gap-2 2xl:w-auto 2xl:flex-none">
-              <div className="relative min-w-0 flex-1 2xl:w-48 2xl:flex-none">
+              <div className="flex w-full min-w-0 items-center justify-end gap-2 xl:w-52 xl:flex-none">
+              <div className="relative min-w-0 flex-1 xl:w-full xl:flex-none">
                 <form
-                  className="flex h-11 w-full min-w-0 border border-[#d8d8d8] bg-white"
+                  className="flex h-10 w-full min-w-0 overflow-hidden rounded-full border border-[#d8d8d8] bg-white"
                   onSubmit={handleSearchSubmit}
                 >
                   <label className="sr-only" htmlFor="search">
@@ -998,14 +1019,17 @@ export default function Home() {
                     id="search"
                     className="min-w-0 flex-1 px-3 text-sm text-[#222222] outline-none placeholder:text-[#8b8f94]"
                     type="text"
-                    placeholder="Search destinations"
+                    placeholder="Search destination..."
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
                     onFocus={() => setIsSearchFocused(true)}
                     onBlur={() => window.setTimeout(() => setIsSearchFocused(false), 150)}
                   />
-                  <button className="min-w-12 shrink-0 bg-[#0b6d36] px-3 text-sm font-black text-white transition hover:bg-[#07552a]" type="submit">
-                    Go
+                  <button aria-label="Search" className="min-w-12 shrink-0 border-l border-white/40 bg-[#0b6d36] px-3 text-sm font-black text-white transition hover:bg-[#07552a]" type="submit">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="mx-auto size-5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="m20 20-4-4" />
+                    </svg>
                   </button>
                 </form>
 
@@ -1039,7 +1063,6 @@ export default function Home() {
                   </div>
                 )}
               </div>
-              <AccessibilityWidget language={language} onLanguageChange={changeLanguage} />
               </div>
             </div>
           </div>
@@ -1047,7 +1070,7 @@ export default function Home() {
 
         {/* Banner - colored, holds seal, title, tagline, and the live clock. Shrinks on scroll. */}
         <div
-          className={`bg-[#0a7137] px-5 text-white transition-all duration-300 lg:px-10 xl:px-20 ${
+          className={`hidden bg-[#0a7137] px-5 text-white transition-all duration-300 lg:px-10 xl:px-20 ${
             "py-2"
           }`}
         >

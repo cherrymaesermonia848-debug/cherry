@@ -31,6 +31,39 @@ body {
   to { opacity: 1; }
 }
 
+.header-brand-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  text-transform: uppercase;
+  animation-duration: 9.2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.header-brand-state--primary {
+  animation-name: ponte-brand-primary;
+}
+
+.header-brand-state--secondary {
+  animation-name: ponte-brand-secondary;
+}
+
+@keyframes ponte-brand-primary {
+  0%, 43.478% { opacity: 1; }
+  50%, 93.478% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes ponte-brand-secondary {
+  0%, 43.478% { opacity: 0; }
+  50%, 93.478% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 html {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -102,6 +135,18 @@ html.a11y-large-cursor body * {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  html .header-brand-state {
+    animation: none !important;
+  }
+
+  html .header-brand-state--primary {
+    opacity: 1;
+  }
+
+  html .header-brand-state--secondary {
+    opacity: 0;
+  }
 }
 
 html.a11y-reduce-motion *,
@@ -111,6 +156,18 @@ html.a11y-reduce-motion *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+html.a11y-reduce-motion .header-brand-state {
+  animation: none !important;
+}
+
+html.a11y-reduce-motion .header-brand-state--primary {
+  opacity: 1;
+}
+
+html.a11y-reduce-motion .header-brand-state--secondary {
+  opacity: 0;
 }
 
 html :focus-visible {
