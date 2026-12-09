@@ -1,0 +1,188 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+  padding: 5rem max(1.25rem, calc((100vw - 1320px) / 2)) 8.5rem;
+  background-color: #003b28;
+  color: #fffefa;
+}
+
+.backgroundLayer,
+.backgroundOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.backgroundLayer {
+  z-index: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.backgroundFade { animation: heritageBackgroundFade 850ms ease both; }
+
+.backgroundOverlay {
+  z-index: 1;
+  background: rgb(0 59 40 / 30%);
+}
+
+@keyframes heritageBackgroundFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.heading {
+  position: relative;
+  z-index: 2;
+  margin: 0 auto 3.25rem;
+  text-align: center;
+}
+
+.eyebrow,
+.cardLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85rem;
+  color: #fffefa;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .24em;
+}
+
+.eyebrow span,
+.cardLabel span {
+  width: clamp(2rem, 9vw, 5.75rem);
+  height: 1px;
+  flex: 0 0 auto;
+  background: #c99a35;
+}
+
+.cardLabel { color: #06452f; }
+
+.heading h2 {
+  margin-top: .35rem;
+  color: #fffefa;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+  font-weight: 500;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+
+.subtitle {
+  margin: .7rem auto 0;
+  color: rgb(255 254 250 / 94%);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1rem, 1.65vw, 1.35rem);
+  font-style: italic;
+}
+
+.flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  margin-top: .9rem;
+  color: #c99a35;
+  font-size: .8rem;
+}
+
+.flourish span { width: 4.5rem; height: 1px; background: #c99a35; }
+
+.cardGrid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: min(100%, 1320px);
+  margin-inline: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgb(201 154 53 / 68%);
+  border-radius: 50% 50% 1.25rem 1.25rem / 6rem 6rem 1.25rem 1.25rem;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(40 48 37 / 7%);
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 900ms ease, transform 900ms cubic-bezier(.2,.75,.25,1), box-shadow 350ms ease;
+}
+
+.cardRevealed { opacity: 1; transform: translateY(0); }
+.cardGrid .card:nth-child(2) { transition-delay: 120ms; }
+.cardGrid .card:nth-child(3) { transition-delay: 240ms; }
+.card:hover { transform: translateY(-6px); box-shadow: 0 22px 42px rgb(49 47 33 / 14%); }
+
+.imageWrap {
+  position: relative;
+  width: 100%;
+  height: clamp(210px, 23vw, 315px);
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-bottom: 1px solid #c99a35;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  background: #fffefa;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 850ms cubic-bezier(.2,.75,.25,1);
+}
+
+.card:hover .image { transform: scale(1.045); }
+.cardContent { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; padding: 1.15rem clamp(1.1rem, 2vw, 1.8rem) 4.35rem; text-align: center; }
+.cardLabel { gap: .65rem; border: 0; background: transparent; padding: 0; font-family: inherit; cursor: pointer; font-size: .68rem; letter-spacing: .18em; }
+.cardLabel span { width: 1.6rem; }
+.cardTitle { margin-top: .3rem; color: #06452f; font: 500 clamp(1.65rem, 2.35vw, 2.2rem)/1.1 Georgia, "Times New Roman", serif; }
+.cardDescription { width: 100%; margin-top: .8rem; color: #343a35; font-size: .95rem; line-height: 1.65; text-align: center; white-space: pre-line; }
+.cardButton { display: inline-flex; min-height: 2.8rem; align-items: center; justify-content: center; gap: .9rem; margin-top: auto; transform: translateY(1.7rem); border: 0; border-radius: 999px; background: #06452f; padding: .55rem 1.35rem; color: #fffdf7; font-size: .9rem; font-weight: 600; transition: background-color 220ms ease, transform 220ms ease; cursor: pointer; }
+.cardButton:hover { transform: translateY(1.7rem) translateX(2px); background: #003b28; }
+.cardButton span { color: #e0b54d; font-size: 1.2rem; }
+.officials { z-index: 1; width: 100%; margin-top: 1rem; overflow: hidden; border: 1px solid #d8c99f; border-radius: .5rem; background: #fffdf7; color: #343a35; text-align: left; }
+.officials thead { background: #06452f; color: #fffdf7; }
+.officials tbody tr { border-top: 1px solid #e8e0cd; }
+
+.wave { position: absolute; z-index: 3; right: 0; bottom: 0; left: 0; height: 3.5rem; }
+.wave svg { display: block; width: 100%; height: 100%; }
+.waveGold { fill: #c99a35; }
+.waveGreen { fill: #003b28; }
+
+@media (max-width: 1023px) {
+  .section { padding-top: 4.5rem; }
+  .cardGrid { max-width: 850px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+  .card:last-child { grid-column: 1 / -1; width: min(100%, 410px); justify-self: center; }
+  .imageWrap { height: 270px; }
+}
+
+@media (max-width: 639px) {
+  .section { padding: 3.7rem 1.1rem 5rem; }
+  .heading { margin-bottom: 2rem; }
+  .eyebrow { gap: .5rem; font-size: .62rem; letter-spacing: .16em; }
+  .eyebrow span { width: 1.5rem; }
+  .subtitle { max-width: 20rem; }
+  .cardGrid { width: min(100%, 390px); grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .card:last-child { grid-column: auto; width: auto; }
+  .imageWrap { height: clamp(230px, 70vw, 300px); }
+  .cardContent { padding-inline: 1.35rem; }
+  .wave { height: 2.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .image, .cardButton { transition-duration: .01ms; }
+  .card { opacity: 1; transform: none; }
+}

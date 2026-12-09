@@ -7,6 +7,8 @@ import Image from "next/image";
 import AccessibilityWidget from "@/components/accessibility-widget";
 import { getCultureSectionContent, LanguageLocalizer, translateDatabaseContent, translateInfoSection, useLanguagePreference } from "@/lib/language";
 import { getDatabaseFieldTranslation } from "@/lib/database-translations";
+import heritageStyles from "./heritage.module.css";
+import { createPortal } from "react-dom";
 
 type Transportation = {
   type: string;
@@ -187,6 +189,40 @@ const municipalOfficials = [
   ["SK Federation President", "Remar Lascano"],
 ];
 
+const heritageSectionImages: Record<string, string> = {
+  about: "/pontevedra-welcome-banner.png",
+  history: "/images/pontevedra-municipal-hall.jpg",
+  culture: "/images/pontevedra-culture-lifestyle.jpg",
+};
+
+function HeritageCard({
+  id, image, imageAlt, label, heading, text, previewLength, revealed, selected, onSelect, onSeeMore,
+}: {
+  id: string; image: string; imageAlt: string; label: string; heading: string;
+  text: string; previewLength: number; revealed: boolean; selected: boolean; onSelect: () => void; onSeeMore: () => void;
+}) {
+  const hasMoreText = text.length > previewLength;
+  return (
+    <article id={id === "about" ? undefined : id} onClick={onSelect} className={`${heritageStyles.card} ${revealed ? heritageStyles.cardRevealed : ""}`}>
+      <div className={heritageStyles.imageWrap}>
+        <img src={image} alt={imageAlt} className={heritageStyles.image} />
+      </div>
+      <div className={heritageStyles.cardContent}>
+        <button type="button" className={heritageStyles.cardLabel} onClick={onSelect} aria-pressed={selected} aria-label={`Use ${label} as the heritage section background`}><span />{label}<span /></button>
+        <h3 className={heritageStyles.cardTitle}>{id === "about" ? heading : "of Pontevedra"}</h3>
+        <p id={`${id}-description`} className={heritageStyles.cardDescription}>
+          {hasMoreText ? `${text.slice(0, previewLength).trimEnd()}…` : text}
+        </p>
+        {hasMoreText ? (
+          <button type="button" onClick={(event) => { event.stopPropagation(); onSeeMore(); }} className={heritageStyles.cardButton} aria-haspopup="dialog">
+            See More<span aria-hidden="true">→</span>
+          </button>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
 type NewsItem = {
   id: number;
   title: string;
@@ -350,6 +386,8 @@ export default function Home() {
   const [now, setNow] = useState<Date | null>(null);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
   const [expandedInfoSections, setExpandedInfoSections] = useState<Record<string, boolean>>({});
+  const [selectedHeritageId, setSelectedHeritageId] = useState("about");
+  const [openHeritageModal, setOpenHeritageModal] = useState<"about" | "history" | "culture" | null>(null);
   const [revealedInfoSections, setRevealedInfoSections] = useState<Record<string, boolean>>({});
   const animationRunRef = useRef<Record<string, number>>({});
   const [expandedDestinationText, setExpandedDestinationText] = useState<Record<string, boolean>>({});
@@ -370,6 +408,20 @@ export default function Home() {
   const [galleryViewerIndex, setGalleryViewerIndex] = useState<number | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
+
+  const selectHeritageBackground = (id: string) => {
+    if (id === selectedHeritageId) return;
+    setSelectedHeritageId(id);
+  };
+
+  useEffect(() => {
+    if (!openHeritageModal) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenHeritageModal(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [openHeritageModal]);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -1230,9 +1282,64 @@ export default function Home() {
             )}
           </div>
         </section>
-      ) : (
+      ) : id === "about" ? (
+        <section id="about" className={heritageStyles.section} key="about">
+          <div key={selectedHeritageId} aria-hidden="true" className={heritageStyles.backgroundLayer} style={{ backgroundImage: `url("${heritageSectionImages[selectedHeritageId]}")` }} />
+          <div aria-hidden="true" className={heritageStyles.backgroundOverlay} />
+          <header className={heritageStyles.heading}>
+            <p className={heritageStyles.eyebrow}><span />DISCOVER PONTEVEDRA<span /></p>
+            <h2>Explore Our Heritage</h2>
+            <p className={heritageStyles.subtitle}>A municipality rich in history, culture, and timeless beauty.</p>
+            <div className={heritageStyles.flourish} aria-hidden="true"><span />&#9670;<span /></div>
+          </header>
+          <div className={heritageStyles.cardGrid}>
+            {infoSections.filter(([cardId]) => ["about", "history", "culture"].includes(cardId)).map(([cardId, , cardText]) => {
+              const cardImage = heritageSectionImages[cardId];
+              const cardAlt = cardId === "about" ? "Municipality of Pontevedra building" : cardId === "history" ? "Pontevedra Municipal Hall" : "Pontevedra festival and community culture";
+              const cultureContent = cardId === "culture" ? getCultureSectionContent(language) : null;
+              const cultureAdditionalText = cultureContent ? ["Introduction", cultureContent.introduction, cultureContent.topicsHeading, ...cultureContent.topics.flatMap((topic, index) => [`${index + 1}. ${topic.title}`, topic.text]), cultureContent.closingHeading, cultureContent.closing].join("\n\n") : "";
+              const translatedText = translateInfoSection(cardId, cardText, language);
+              const displayText = cardId === "culture" ? `${translatedText}\n\n${cultureAdditionalText}` : translatedText;
+              const previewLength = 180;
+              const labels: Record<string, string> = { about: "ABOUT", history: "HISTORY", culture: "CULTURE & LIFESTYLE" };
+              const headings: Record<string, string> = { about: "Pontevedra", history: "History", culture: "Culture" };
+              return <HeritageCard key={cardId} id={cardId} image={cardImage} imageAlt={cardAlt} label={labels[cardId]} heading={headings[cardId]} text={displayText} previewLength={previewLength} revealed={revealedInfoSections[cardId] ?? false} selected={selectedHeritageId === cardId} onSelect={() => selectHeritageBackground(cardId)} onSeeMore={() => setOpenHeritageModal(cardId as "about" | "history" | "culture")} />;
+            })}
+          </div>
+          {openHeritageModal ? (() => {
+            const modalContent = infoSections.find(([sectionId]) => sectionId === openHeritageModal);
+            const modalTitle = openHeritageModal === "about" ? "About Pontevedra" : openHeritageModal === "history" ? "History of Pontevedra" : "Culture & Lifestyle";
+            const modalText = modalContent ? translateInfoSection(openHeritageModal, modalContent[2], language) : "";
+            const cultureContent = openHeritageModal === "culture" ? getCultureSectionContent(language) : null;
+            const cultureAdditionalText = cultureContent ? ["Introduction", cultureContent.introduction, cultureContent.topicsHeading, ...cultureContent.topics.flatMap((topic, index) => [`${index + 1}. ${topic.title}`, topic.text]), cultureContent.closingHeading, cultureContent.closing].join("\n\n") : "";
+            const fullText = openHeritageModal === "culture" ? `${modalText}\n\n${cultureAdditionalText}` : modalText;
+            return createPortal((
+              <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-3 sm:p-6" onClick={() => setOpenHeritageModal(null)}>
+                <section role="dialog" aria-modal="true" aria-labelledby="heritage-modal-title" className="relative max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-5 text-[#263b2f] shadow-2xl sm:p-8" onClick={(event) => event.stopPropagation()}>
+                  <div className="mb-5 flex items-start justify-between gap-4 border-b border-[#e2ece5] pb-4">
+                    <h3 id="heritage-modal-title" className="text-2xl font-bold text-[#17432d] sm:text-3xl">{modalTitle}</h3>
+                    <button type="button" autoFocus onClick={() => setOpenHeritageModal(null)} aria-label="Close dialog" className="grid size-10 shrink-0 place-items-center rounded-full text-2xl text-[#17432d] transition hover:bg-[#eaf4ed] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0b6d36]">×</button>
+                  </div>
+                  <p className="whitespace-pre-line text-sm leading-7 sm:text-base sm:leading-8">{fullText}</p>
+                  {openHeritageModal === "about" ? (
+                    <div id="about-officials" className="mt-6 w-full overflow-hidden rounded-lg border border-[#d9e9de]">
+                      <table className="w-full table-fixed border-collapse text-left text-xs sm:text-sm">
+                        <caption className="sr-only">Municipal officials of Pontevedra</caption>
+                        <colgroup><col className="w-[62%]" /><col className="w-[38%]" /></colgroup>
+                        <thead className="bg-[#eaf4ed] text-[#17432d]"><tr><th scope="col" className="px-3 py-2.5">Position</th><th scope="col" className="px-3 py-2.5">Name</th></tr></thead>
+                        <tbody>{municipalOfficials.map(([position, name], index) => <tr key={`${name}-${index}`} className="border-t border-[#e2ece5]"><td className="break-words px-3 py-2">{position}</td><td className="break-words px-3 py-2">{name}</td></tr>)}</tbody>
+                      </table>
+                    </div>
+                  ) : null}
+                </section>
+              </div>
+            ), document.body);
+          })() : null}
+          <div className={heritageStyles.wave} aria-hidden="true"><svg viewBox="0 0 1440 112" preserveAspectRatio="none"><path className={heritageStyles.waveGold} d="M0 77C220 50 390 112 650 99S1070 47 1440 78v34H0Z"/><path className={heritageStyles.waveGreen} d="M0 89C220 69 390 112 650 106S1070 66 1440 90v22H0Z"/></svg></div>
+        </section>
+      ) : id === "history" || id === "culture" ? null : (
         id === "about" || id === "history" || id === "culture" ? (
-          <section id={id} className="border-b border-[#e8e8e8] px-5 py-16 sm:px-8 sm:py-20 lg:px-16 lg:py-24" key={id}>
+          <section id={id} className="info-editorial-section px-5 py-16 text-[#F5F1E6] sm:px-8 sm:py-20 lg:px-16 lg:py-28" key={id}>
             {(() => {
               const image = id === "about"
                 ? "/pontevedra-welcome-banner.png"
@@ -1244,7 +1351,6 @@ export default function Home() {
                 : id === "history"
                   ? "Pontevedra Municipal Hall"
                   : "Pontevedra festival and community culture";
-              const imageFirst = id !== "history";
               const isTextExpanded = expandedInfoSections[id] ?? false;
               const isRevealed = revealedInfoSections[id] ?? false;
               const previewLength = id === "about" ? 260 : id === "history" ? 420 : 72;
@@ -1266,26 +1372,24 @@ export default function Home() {
               const hasMoreText = displayText.length > previewLength;
 
               return (
-                <div className="mx-auto grid w-full max-w-[1500px] items-center gap-10 md:gap-12 lg:grid-cols-2 lg:gap-16">
-                  <div className={`group relative min-w-0 ${imageFirst ? "lg:order-1" : "lg:order-2"}`}>
-                    <div aria-hidden="true" className="absolute -inset-2 rounded-[2rem] border border-[#c9a64c]/60 transition-transform duration-500 group-hover:rotate-1 sm:-inset-3" />
-                    <div className="relative h-[300px] overflow-hidden rounded-[1.5rem] bg-[#e8e6d8] shadow-[0_18px_50px_-24px_rgba(21,55,37,.45)] sm:h-[420px] lg:h-[min(58vh,620px)]">
-                      <img src={image} alt={imageAlt} className={`h-full w-full object-cover transition-[scale,opacity] duration-[1800ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transform-none motion-reduce:transition-none ${isRevealed ? "scale-100 opacity-100" : "scale-[1.35] opacity-0"}`} />
-                      <div aria-hidden="true" className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/30" />
+                <div className="info-editorial-grid mx-auto grid w-full max-w-[1320px] items-center gap-10 md:gap-12 lg:grid-cols-[.92fr_1.08fr] lg:gap-24">
+                  <div className="info-editorial-image min-w-0">
+                    <div className="info-arch-frame relative mx-auto h-[min(112vw,470px)] w-full max-w-[420px] overflow-hidden bg-[#777960] sm:h-[540px] lg:h-[min(74vh,720px)] lg:max-w-[490px]">
+                      <img src={image} alt={imageAlt} className={`h-full w-full object-cover transition-[scale,opacity] duration-[1800ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transform-none motion-reduce:transition-none ${isRevealed ? "scale-100 opacity-100" : "scale-[1.12] opacity-0"}`} />
                     </div>
-                    <span aria-hidden="true" className="absolute -bottom-4 -left-3 size-10 rounded-full border-[5px] border-[#f7f7f3] bg-[#0b6d36] sm:-bottom-5 sm:-left-5 sm:size-14" />
                   </div>
-                  <div className={`min-w-0 ${imageFirst ? "lg:order-2" : "lg:order-1"}`}>
-                    <div className={`transition-[translate,opacity] duration-[1600ms] delay-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:translate-x-0 motion-reduce:opacity-100 motion-reduce:transition-none ${isRevealed ? "translate-x-0 opacity-100" : "translate-x-5 opacity-0"}`}>
-                    <div className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[.28em] text-[#183d2a] sm:text-sm">
-                      <span aria-hidden="true" className="h-px w-8 bg-[#c99b32] sm:w-12" />
-                      {id === "about" ? "About" : id === "history" ? "Our Heritage" : "Culture &"}
-                      <span aria-hidden="true" className="h-px w-8 bg-[#c99b32] sm:w-12" />
-                    </div>
-                    <h2 className="font-serif text-4xl font-semibold leading-[1.04] tracking-tight text-[#17432d] sm:text-5xl lg:text-6xl">
-                      {id === "about" ? "Pontevedra" : id === "culture" ? "Lifestyle" : title}
+                  <div className="info-editorial-copy min-w-0">
+                    <div className={`transition-[translate,opacity] duration-[1600ms] delay-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${isRevealed ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
+                    <p className="mb-3 text-[10px] font-medium uppercase tracking-[.24em] text-[#F5F1E6]/75 sm:text-xs">
+                      {id === "about" ? "NEGROS OCCIDENTAL · PHILIPPINES" : id === "history" ? "HISTORY OF PONTEVEDRA" : "PONTEVEDRA CULTURE"}
+                    </p>
+                    <h2 className="info-curved-heading">
+                      <svg viewBox="0 0 640 190" role="img" aria-label={id === "about" ? "Pontevedra" : id === "history" ? "History" : "Culture and Lifestyle"}>
+                        <defs><path id={`heading-arc-${id}`} d="M 38 160 Q 320 -48 602 160" /></defs>
+                        <text><textPath href={`#heading-arc-${id}`} startOffset="50%" textAnchor="middle">{id === "about" ? "PONTEVEDRA" : id === "history" ? "HISTORY" : "CULTURE & LIFESTYLE"}</textPath></text>
+                      </svg>
                     </h2>
-                    <p id={`${id}-description`} className="mt-5 whitespace-pre-line text-base leading-7 text-[#424b44] sm:mt-6 sm:text-lg sm:leading-8">
+                    <p id={`${id}-description`} className="info-editorial-description mt-5 whitespace-pre-line text-base leading-7 sm:mt-7 sm:text-lg sm:leading-8">
                       {isTextExpanded || !hasMoreText ? displayText : `${displayText.slice(0, previewLength).trimEnd()}…`}
                     </p>
                     {id === "about" && isTextExpanded ? (
@@ -1317,7 +1421,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => setExpandedInfoSections((current) => ({ ...current, [id]: !current[id] }))}
-                        className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#0b6d36] transition-colors hover:text-[#07552a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0b6d36]"
+                        className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#F5F1E6] underline decoration-[#F5F1E6]/40 underline-offset-4 transition-colors hover:decoration-[#F5F1E6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5F1E6]"
                         aria-expanded={isTextExpanded}
                         aria-controls={`${id}-description`}
                       >

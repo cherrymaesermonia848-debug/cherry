@@ -26,6 +26,49 @@ body {
   overflow-x: hidden;
 }
 
+.info-editorial-section {
+  background: #898b70;
+}
+
+.info-arch-frame {
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+}
+
+.info-curved-heading {
+  width: 100%;
+  max-width: 650px;
+  margin-inline: auto;
+  overflow: hidden;
+  color: #f5f1e6;
+}
+
+.info-curved-heading svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.info-curved-heading text {
+  fill: currentColor;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 57px;
+  font-weight: 400;
+  letter-spacing: 5px;
+}
+
+.info-editorial-description {
+  max-width: 38rem;
+  color: rgb(245 241 230 / 88%);
+}
+
+@media (max-width: 639px) {
+  .info-curved-heading text {
+    font-size: 52px;
+    letter-spacing: 3px;
+  }
+}
+
 @keyframes ponte-fade {
   from { opacity: 0; }
   to { opacity: 1; }
