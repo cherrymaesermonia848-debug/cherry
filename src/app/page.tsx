@@ -64,8 +64,6 @@ const menuItems = [
     href: "#home",
     links: [
       ["Welcome", "#home"],
-      ["Featured Destinations", "#explore"],
-      ["Latest Events", "#events"],
     ],
   },
   {
@@ -82,6 +80,7 @@ const menuItems = [
     label: "Explore",
     href: "#explore",
     links: [
+      ["Featured Destinations", "#explore"],
       ["Beaches", "#beaches"],
       ["Barangay", "#barangay"],
       ["Cafe", "#cafe"],
@@ -405,6 +404,8 @@ export default function Home() {
   const [upcomingEvents, setUpcomingEvents] = useState<EventItem[]>([]);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
   const [publishedFestivals, setPublishedFestivals] = useState<PublishedFestival[]>([]);
+  const [festivalCarouselPage, setFestivalCarouselPage] = useState(0);
+  const [festivalCardsPerPage, setFestivalCardsPerPage] = useState(4);
   const [galleryViewerIndex, setGalleryViewerIndex] = useState<number | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -422,6 +423,15 @@ export default function Home() {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [openHeritageModal]);
+
+  useEffect(() => {
+    const updateFestivalCardsPerPage = () => {
+      setFestivalCardsPerPage(window.innerWidth < 640 ? 1 : window.innerWidth < 1024 ? 2 : 4);
+    };
+    updateFestivalCardsPerPage();
+    window.addEventListener("resize", updateFestivalCardsPerPage);
+    return () => window.removeEventListener("resize", updateFestivalCardsPerPage);
+  }, []);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -490,6 +500,10 @@ export default function Home() {
   const otherFestivals = featuredFestival
     ? publishedFestivals.filter((festival) => festival.id !== featuredFestival.id)
     : [];
+  const festivalBackgroundImage = featuredFestival?.image_url || otherFestivals.find((festival) => festival.image_url)?.image_url || null;
+  const festivalPageCount = Math.max(1, Math.ceil(otherFestivals.length / festivalCardsPerPage));
+  const activeFestivalPage = Math.min(festivalCarouselPage, festivalPageCount - 1);
+  const visibleFestivals = otherFestivals.slice(activeFestivalPage * festivalCardsPerPage, (activeFestivalPage + 1) * festivalCardsPerPage);
   const visiblePlaceCount = 3;
   const skipMapResetRef = useRef(false);
   const [selectedMapCategory, setSelectedMapCategory] = useState("");
@@ -1203,83 +1217,69 @@ export default function Home() {
       </section>
 
       {infoSections.map(([id, title, text]) => id === "festival" ? (
-        <section id={id} className="border-b border-[#e8e8e8] bg-[#f7f7f7] px-5 py-16 lg:px-20" key={id}>
-          <div className="mx-auto max-w-7xl">
-            <div className="mx-auto max-w-4xl text-center">
-              <h2 className="text-3xl font-black uppercase text-[#0b6d36]">{title}</h2>
-              <p className="mt-4 whitespace-pre-line text-lg leading-8 text-[#666666]">{translateInfoSection(id, text, language)}</p>
-            </div>
+        <section id={id} key={id} className="relative isolate overflow-hidden bg-[#063c2b] px-4 py-12 pb-24 text-[#fff9e9] sm:px-6 sm:py-14 sm:pb-28 lg:px-8 lg:py-16">
+          {festivalBackgroundImage ? <img aria-hidden="true" src={festivalBackgroundImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" /> : null}
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#063c2b]/85" />
+          <div className="relative z-10 mx-auto max-w-[1380px]">
+            <header className="mx-auto mb-7 max-w-4xl text-center sm:mb-9">
+              <div className="flex items-center justify-center gap-4">
+                <span aria-hidden="true" className="h-px w-12 bg-[#d7ac46] sm:w-24" />
+                <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-[#fff9e9] sm:text-base">{title}</h2>
+                <span aria-hidden="true" className="h-px w-12 bg-[#d7ac46] sm:w-24" />
+              </div>
+              <p className="mx-auto mt-3 max-w-3xl whitespace-pre-line font-serif text-xl italic leading-tight text-[#fff9e9] sm:text-2xl lg:text-3xl">{translateInfoSection(id, text, language)}</p>
+              <div aria-hidden="true" className="mx-auto mt-4 flex w-32 items-center justify-center gap-2 text-[#d7ac46]"><span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#d7ac46]" /><span className="text-xs">◆</span><span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#d7ac46]" /></div>
+            </header>
             {featuredFestival ? (
               <>
-                <article className="group relative mt-10 min-h-[440px] overflow-hidden rounded-3xl bg-[#10281d] shadow-2xl sm:min-h-[500px] lg:min-h-[580px]">
-                  {featuredFestival.image_url ? (
-                    <img src={featuredFestival.image_url} alt={`${featuredFestival.name} festival in Pontevedra`} className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" />
-                  ) : (
-                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#123126] via-[#537d58] to-[#d6b86c]" />
-                  )}
-                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />
-                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <div className="relative flex min-h-[440px] items-end p-6 text-white sm:min-h-[500px] sm:p-10 lg:min-h-[580px] lg:p-16">
-                    <div className="max-w-3xl">
-                      <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#d5f0dc] backdrop-blur-sm">
-                        <span aria-hidden="true" className="size-2 rounded-full bg-[#b2e4c0]" />
-                        {featuredFestival.featured ? "Featured Festival" : "Discover Pontevedra"}
-                      </p>
-                      <h3 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">{featuredFestival.name}</h3>
-                      <p className="mt-5 max-w-2xl text-base leading-7 text-white/90 sm:text-lg sm:leading-8">{language === "fil" ? featuredFestival.short_description_fil || translateDatabaseContent(featuredFestival.short_description, language) || featuredFestival.short_description : featuredFestival.short_description}</p>
-                      <button
-                        type="button"
-                        onClick={() => openDestinationDetails(festivalAsDestination(featuredFestival), "Festival")}
-                        className="mt-8 inline-flex min-h-12 items-center justify-center gap-3 rounded-md bg-[#0b6d36] px-6 text-sm font-bold text-white shadow-lg transition hover:bg-[#07552a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                        aria-label={`View ${featuredFestival.name} details`}
-                      >
-                        View Details <span aria-hidden="true">&rarr;</span>
-                      </button>
-                    </div>
+                <article className="grid overflow-hidden rounded-2xl border-2 border-[#d7ac46] bg-[#063c2b] shadow-2xl lg:min-h-[330px] lg:grid-cols-[.82fr_1.18fr]">
+                  <div className="relative z-10 flex flex-col items-start justify-center bg-gradient-to-br from-[#06432e] via-[#063c2b] to-[#063c2b] p-6 sm:p-9 lg:p-12">
+                    <p className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f4da84] to-[#d7ac46] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-[#153c2b]"><span aria-hidden="true">✦</span> Featured Festival</p>
+                    <h3 className="mt-4 font-serif text-4xl italic leading-[1.03] text-[#fff9e9] sm:text-5xl lg:text-6xl">{featuredFestival.name}</h3>
+                    <p className="mt-4 max-w-lg font-serif text-base italic leading-7 text-[#fff9e9]/90 sm:text-lg">{language === "fil" ? featuredFestival.short_description_fil || translateDatabaseContent(featuredFestival.short_description, language) || featuredFestival.short_description : featuredFestival.short_description}</p>
+                    <button type="button" onClick={() => openDestinationDetails(festivalAsDestination(featuredFestival), "Festival")} className="mt-6 inline-flex min-h-11 items-center gap-3 rounded-full border border-[#e2b541] px-5 py-2 text-sm font-bold text-[#fff9e9] transition hover:bg-[#d7ac46] hover:text-[#153c2b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4da84]" aria-label={`Explore ${featuredFestival.name}`}>
+                      Explore Festival <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                  <div className="relative min-h-[230px] overflow-hidden bg-gradient-to-br from-[#123126] via-[#537d58] to-[#d6b86c] sm:min-h-[300px] lg:min-h-[330px]">
+                    {featuredFestival.image_url ? <img src={featuredFestival.image_url} alt={`${featuredFestival.name} festival in Pontevedra`} className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.025]" /> : null}
                   </div>
                 </article>
 
                 {otherFestivals.length > 0 ? (
-                  <div className="mt-12">
-                    <div className="mb-6 flex items-end justify-between gap-4">
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#0b6d36]">More to experience</p>
-                        <h3 className="mt-2 text-2xl font-bold text-[#18352a] sm:text-3xl">Other Festivals</h3>
+                  <div className="mt-7 sm:mt-9">
+                    <div className="mb-4 flex items-center justify-center gap-4 sm:mb-5">
+                      <span aria-hidden="true" className="h-px w-12 bg-[#d7ac46] sm:w-24" />
+                      <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#fff9e9] sm:text-base">Other Festivals</h3>
+                      <span aria-hidden="true" className="h-px w-12 bg-[#d7ac46] sm:w-24" />
+                    </div>
+                    <div className="relative px-9 sm:px-11">
+                      {festivalPageCount > 1 ? <button type="button" aria-label="Previous festivals" onClick={() => setFestivalCarouselPage((activeFestivalPage - 1 + festivalPageCount) % festivalPageCount)} className="absolute left-0 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[#d7ac46] bg-[#063c2b]/90 text-xl text-[#fff9e9] transition hover:bg-[#d7ac46] hover:text-[#153c2b] sm:size-10">‹</button> : null}
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {visibleFestivals.map((festival) => (
+                          <button key={festival.id} type="button" onClick={() => openDestinationDetails(festivalAsDestination(festival), "Festival")} className="group overflow-hidden rounded-2xl border border-[#e2b541] bg-[#fff8e6] text-left shadow-lg transition hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4da84]" aria-label={`Explore ${festival.name}`}>
+                            <span className="relative block h-32 overflow-hidden bg-gradient-to-br from-[#123126] via-[#537d58] to-[#d6b86c] sm:h-36">
+                              {festival.image_url ? <img src={festival.image_url} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /> : null}
+                            </span>
+                            <span className="flex min-h-12 items-center justify-center gap-2 px-3 py-2 text-center text-sm font-bold leading-tight text-[#123c2b] sm:min-h-14 sm:text-base"><span aria-hidden="true" className="text-xs text-[#c7972d]">◆</span>{festival.name}</span>
+                          </button>
+                        ))}
                       </div>
-                      <span className="text-sm font-semibold text-[#718078]">{otherFestivals.length} celebration{otherFestivals.length === 1 ? "" : "s"}</span>
+                      {festivalPageCount > 1 ? <button type="button" aria-label="Next festivals" onClick={() => setFestivalCarouselPage((activeFestivalPage + 1) % festivalPageCount)} className="absolute right-0 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[#d7ac46] bg-[#063c2b]/90 text-xl text-[#fff9e9] transition hover:bg-[#d7ac46] hover:text-[#153c2b] sm:size-10">›</button> : null}
                     </div>
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                      {otherFestivals.map((festival) => (
-                        <article key={festival.id} className="group overflow-hidden rounded-2xl border border-[#e4e9e5] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-                          <div className="relative h-56 overflow-hidden bg-gradient-to-br from-[#123126] via-[#537d58] to-[#d6b86c]">
-                            {festival.image_url ? <img src={festival.image_url} alt={`${festival.name} festival in Pontevedra`} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /> : null}
-                            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
-                          </div>
-                          <div className="p-5 sm:p-6">
-                            <h4 className="text-xl font-bold tracking-tight text-[#18352a]">{festival.name}</h4>
-                            <p className="mt-3 min-h-12 text-sm leading-6 text-[#68756d]">{language === "fil" ? festival.short_description_fil || translateDatabaseContent(festival.short_description, language) || festival.short_description : festival.short_description}</p>
-                            <button
-                              type="button"
-                              onClick={() => openDestinationDetails(festivalAsDestination(festival), "Festival")}
-                              className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#0b6d36] transition hover:text-[#07552a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0b6d36]"
-                              aria-label={`View ${festival.name} details`}
-                            >
-                              View Details <span aria-hidden="true">&rarr;</span>
-                            </button>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
+                    {festivalPageCount > 1 ? <div className="mt-5 flex justify-center gap-2" role="group" aria-label="Festival pages">{Array.from({ length: festivalPageCount }, (_, index) => <button key={index} type="button" onClick={() => setFestivalCarouselPage(index)} aria-label={`Show festival page ${index + 1}`} aria-current={activeFestivalPage === index ? "true" : undefined} className={`size-2.5 rounded-full transition ${activeFestivalPage === index ? "bg-[#e5b943]" : "bg-[#fff9e9]/65 hover:bg-[#fff9e9]"}`} />)}</div> : null}
                   </div>
                 ) : null}
               </>
             ) : (
-              <div className="mt-10 rounded-3xl border border-dashed border-[#cbd8ce] bg-white px-6 py-16 text-center shadow-sm">
-                <span aria-hidden="true" className="mx-auto block size-14 rounded-full bg-[#eaf3ec]" />
-                <h3 className="mt-5 text-xl font-bold text-[#18352a]">Celebrations are coming soon</h3>
-                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#68756d]">There are no published festivals to explore right now. Please check back soon.</p>
+              <div className="rounded-2xl border border-dashed border-[#d7ac46]/70 bg-[#063c2b]/70 px-6 py-14 text-center shadow-sm">
+                <h3 className="font-serif text-2xl italic text-[#fff9e9]">Celebrations are coming soon</h3>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#fff9e9]/80">There are no published festivals to explore right now. Please check back soon.</p>
               </div>
             )}
+          </div>
+          <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 z-10 h-16 w-full overflow-hidden sm:h-20">
+            <svg viewBox="0 0 1440 90" preserveAspectRatio="none" className="h-full w-full"><path d="M0 28C230 8 390 76 690 69S1170 80 1440 22V90H0Z" fill="#c79a35"/><path d="M0 38C250 18 410 80 700 74S1180 82 1440 34V90H0Z" fill="#06432e"/></svg>
           </div>
         </section>
       ) : id === "about" ? (
