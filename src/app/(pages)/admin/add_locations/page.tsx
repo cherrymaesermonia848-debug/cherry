@@ -49,6 +49,7 @@ export default function AddLocationsPage() {
   const router = useRouter();
   const [form, setForm] = useState(emptyForm);
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [selectedImagePreviews, setSelectedImagePreviews] = useState<string[]>([]);
   const [message, setMessage] = useState("");
 
   const [disabled_button, setDisabled_button] = useState(false);
@@ -60,6 +61,12 @@ export default function AddLocationsPage() {
     }
     Verify();
   }, []);
+
+  useEffect(() => {
+    const previews = selectedImages.map((file) => URL.createObjectURL(file));
+    setSelectedImagePreviews(previews);
+    return () => previews.forEach((preview) => URL.revokeObjectURL(preview));
+  }, [selectedImages]);
 
   const updateField = (field: keyof typeof emptyForm, value: string) => {
     setForm((currentForm) => ({
@@ -426,9 +433,10 @@ export default function AddLocationsPage() {
                 {selectedImages.map((file, index) => (
                   <li
                     key={`${file.name}-${index}`}
-                    className="flex items-center justify-between rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-normal text-zinc-700"
+                    className="flex items-center gap-3 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-normal text-zinc-700"
                   >
-                    <span className="truncate">{file.name}</span>
+                    {selectedImagePreviews[index] ? <img src={selectedImagePreviews[index]} alt={`Preview of ${file.name}`} className="size-16 shrink-0 rounded object-cover" /> : null}
+                    <span className="min-w-0 flex-1 truncate">{file.name}</span>
                     <button
                       type="button"
                       onClick={() => removeImage(index)}

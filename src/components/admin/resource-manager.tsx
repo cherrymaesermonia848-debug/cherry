@@ -2,6 +2,7 @@
 import { Fetch_to } from "@/utilities";
 import json_route from "@/config/json_route.json";
 import { FormEvent, useEffect, useState } from "react";
+import { Fetch_toFile } from "@/utilities";
 import SideBar from "./sidebar";
 
 type Transportation = {
@@ -28,6 +29,7 @@ type ResourceRecord = {
   accommodations_and_services?: string;
   accommodations_and_services_fil?: string;
   image_src: string | string[] | null;
+  image_dir?: string | string[] | null;
   iframe_link: string;
 };
 
@@ -80,6 +82,11 @@ const emptyResourceForm: ResourceForm = {
   iframe_link: "",
 };
 
+const normalizeImageUrls = (imageSource: ResourceRecord["image_src"]): string[] => {
+  if (Array.isArray(imageSource)) return imageSource.filter((url): url is string => typeof url === "string" && url.length > 0);
+  return typeof imageSource === "string" && imageSource.length > 0 ? [imageSource] : [];
+};
+
 const parseTransportations = (
   transportations: ResourceRecord["transportations"],
 ): Transportation[] => {
@@ -124,6 +131,8 @@ export default function ResourceManager({
   const [selectedRecord, setSelectedRecord] = useState<ResourceRecord | null>(null);
   const [editingRecord, setEditingRecord] = useState<ResourceRecord | null>(null);
   const [form, setForm] = useState<ResourceForm>(emptyResourceForm);
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [selectedImagePreviews, setSelectedImagePreviews] = useState<string[]>([]);
   const [pendingDelete, setPendingDelete] = useState<ResourceRecord | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -131,8 +140,15 @@ export default function ResourceManager({
   const [refresh, setRefresh] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
+  useEffect(() => {
+    const previews = selectedImages.map((file) => URL.createObjectURL(file));
+    setSelectedImagePreviews(previews);
+    return () => previews.forEach((preview) => URL.revokeObjectURL(preview));
+  }, [selectedImages]);
+
   const openEditForm = (record: ResourceRecord) => {
     setFeedback("");
+    setSelectedImages([]);
     setForm({
       name: record.name,
       locations: record.locations,
@@ -162,6 +178,11 @@ export default function ResourceManager({
   const closeEditForm = () => {
     setEditingRecord(null);
     setForm(emptyResourceForm);
+    setSelectedImages([]);
+  };
+
+  const handleImageSelection = (files: FileList | null) => {
+    setSelectedImages(files ? Array.from(files) : []);
   };
 
   const updateField = (field: keyof ResourceForm, value: string) => {
@@ -234,7 +255,7 @@ export default function ResourceManager({
         ...baseFields
       } = form;
       void _imageSrc;
-      const response = await Fetch_to(json_route.admin.update_location, {
+      const payload = {
         id: editingRecord.id,
         category: title,
         ...baseFields,
@@ -245,21 +266,26 @@ export default function ResourceManager({
           ? { accommodations_and_services, accommodations_and_services_fil }
           : {}),
         transportations: JSON.stringify(form.transportations),
-      });
+      };
+      const response = selectedImages.length > 0
+        ? await Fetch_toFile(json_route.admin.update_location, selectedImages, payload)
+        : await Fetch_to(json_route.admin.update_location, payload);
 
       if (!response.success) {
         setFeedback(`Update failed: ${response.message ?? "Please try again."}`);
         return;
       }
 
+      const responseData = response.data as { message?: ResourceRecord } | null;
+      const updatedRecord = responseData?.message;
       setRecords((currentRecords) =>
         currentRecords.map((record) =>
-          record.id === editingRecord.id ? { ...record, ...form, image_src: record.image_src } : record
+          record.id === editingRecord.id ? { ...record, ...form, ...(updatedRecord ?? {}) } : record
         )
       );
 
       setSelectedRecord((currentRecord) =>
-        currentRecord?.id === editingRecord.id ? { ...currentRecord, ...form, image_src: currentRecord.image_src } : currentRecord
+        currentRecord?.id === editingRecord.id ? { ...currentRecord, ...form, ...(updatedRecord ?? {}) } : currentRecord
       );
 
       closeEditForm();
@@ -597,6 +623,38 @@ export default function ResourceManager({
                   placeholder="Image path or filename"
                 />
               </label>
+
+              <div className="flex flex-col gap-3 text-sm font-medium text-zinc-700 sm:col-span-2 lg:col-span-3">
+                <span>Location Images</span>
+                {normalizeImageUrls(editingRecord.image_src).length > 0 ? (
+                  <div>
+                    <p className="mb-2 text-xs font-medium text-zinc-500">Current image{normalizeImageUrls(editingRecord.image_src).length === 1 ? "" : "s"}</p>
+                    <div className="flex flex-wrap gap-3">
+                      {normalizeImageUrls(editingRecord.image_src).map((imageUrl, index) => (
+                        <img key={`${imageUrl}-${index}`} src={imageUrl} alt={`${editingRecord.name} current image ${index + 1}`} className="size-24 rounded-md border border-zinc-200 object-cover" />
+                      ))}
+                    </div>
+                  </div>
+                ) : <p className="text-xs font-normal text-zinc-500">No image is currently saved.</p>}
+                <label className="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed border-zinc-300 bg-zinc-50 px-3 py-4 text-center transition hover:border-teal-600 hover:bg-teal-50">
+                  <span className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white">Choose Image / Upload Image</span>
+                  <span className="text-xs font-normal text-zinc-600">Selecting image files will replace the current image set when you save.</span>
+                  <input type="file" accept="image/*" multiple onChange={(event) => { handleImageSelection(event.target.files); event.target.value = ""; }} className="sr-only" />
+                </label>
+                {selectedImages.length > 0 ? (
+                  <div>
+                    <p className="mb-2 text-xs font-medium text-zinc-500">New image preview</p>
+                    <div className="flex flex-wrap gap-3">
+                      {selectedImages.map((file, index) => (
+                        <div key={`${file.name}-${index}`} className="flex w-24 flex-col gap-1">
+                          {selectedImagePreviews[index] ? <img src={selectedImagePreviews[index]} alt={`Preview of ${file.name}`} className="size-24 rounded-md border border-zinc-200 object-cover" /> : null}
+                          <span className="truncate text-xs font-normal text-zinc-600">{file.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
 
               <label className="flex flex-col gap-2 text-sm font-medium text-zinc-700">
                 Iframe Link
