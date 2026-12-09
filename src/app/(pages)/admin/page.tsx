@@ -26,13 +26,13 @@ const quickActions = [
 ];
 
 const userBehavior = [
-  { label: "Mon", visits: 24, requests: 4 },
-  { label: "Tue", visits: 38, requests: 7 },
-  { label: "Wed", visits: 29, requests: 5 },
-  { label: "Thu", visits: 46, requests: 9 },
-  { label: "Fri", visits: 58, requests: 12 },
-  { label: "Sat", visits: 41, requests: 8 },
-  { label: "Sun", visits: 34, requests: 6 },
+  { label: "Mon", visits: 24 },
+  { label: "Tue", visits: 38 },
+  { label: "Wed", visits: 29 },
+  { label: "Thu", visits: 46 },
+  { label: "Fri", visits: 58 },
+  { label: "Sat", visits: 41 },
+  { label: "Sun", visits: 34 },
 ];
 
 
@@ -43,13 +43,6 @@ const behaviorMetrics = [
     colorClass: "bg-teal-700",
     textClass: "text-teal-700",
     description: "Daily visitor sessions across the tourism pages.",
-  },
-  {
-    label: "Location Requests",
-    key: "requests",
-    colorClass: "bg-amber-500",
-    textClass: "text-amber-600",
-    description: "User-submitted requests to add new locations.",
   },
 ] as const;
 

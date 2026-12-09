@@ -116,7 +116,6 @@ const menuItems = [
     href: "#",
     links: [
       ["Admin Sign in", "/auth/sign-in"],
-      ["Request Location", "/request"],
     ],
   },
 ];
