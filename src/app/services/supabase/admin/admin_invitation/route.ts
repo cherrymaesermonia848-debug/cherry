@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     if (password.length < 8) return failure("Password must contain at least 8 characters.");
     if (password !== confirmPassword) return failure("Passwords do not match.");
     const passwordHash = await bcrypt.hash(password, 12);
-    const { data, error } = await supabaseServer.rpc("accept_admin_invitation", {
+    const { error } = await supabaseServer.rpc("accept_admin_invitation", {
       p_token_hash: tokenHash(token), p_password_hash: passwordHash, p_name: name || null,
     });
     if (error) return failure(error.message.includes("invalid, expired") ? "This invitation is invalid or has expired." : error.message.includes("already exists") ? "An administrator already exists for this email." : "Account setup could not be completed.", 400);
