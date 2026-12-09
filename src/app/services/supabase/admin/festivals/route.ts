@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
 import { supabaseServer } from "@/lib";
+import { getAdminSession } from "@/lib/admin-session";
 
 const bucketName = "locations_image";
 const maxImageSize = 5 * 1024 * 1024;
@@ -15,18 +15,6 @@ type FestivalInput = {
   status?: unknown;
   featured?: unknown;
 };
-
-function isAdminRequest(request: NextRequest) {
-  const token = request.cookies.get("token")?.value;
-  const secret = process.env.JWT_SECRET;
-  if (!token || !secret) return false;
-  try {
-    jwt.verify(token, secret);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 function readFields(input: FestivalInput) {
   const name = typeof input.name === "string" ? input.name.trim() : "";
@@ -87,7 +75,7 @@ async function removeImage(path: string | null | undefined) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAdminRequest(request)) {
+  if (!await getAdminSession()) {
     return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   }
 

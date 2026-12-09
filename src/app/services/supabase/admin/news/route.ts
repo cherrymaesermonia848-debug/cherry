@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib";
+import { getAdminSession } from "@/lib/admin-session";
 
 const categoryColumnMap: Record<string, string> = {
   "Barangay": "barangay_id",
@@ -20,6 +21,7 @@ const categoryTableMap: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
+  if (!await getAdminSession()) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   const { id, locations_type, selected_location_id, description, description_fil } = await req.json();
 
   const table = categoryTableMap[locations_type];

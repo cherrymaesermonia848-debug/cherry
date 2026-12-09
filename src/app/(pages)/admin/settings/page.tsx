@@ -17,6 +17,7 @@ export default function Setting_page() {
     async function Verify() {
       const response = await Fetch_to(json_route.jwt.verify);
       if (!response.success) return router.push("/auth/sign-in");
+      setEmail(response.data.user.email);
     }
     Verify();
   }, []);

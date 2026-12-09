@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib";
+import { getAdminSession } from "@/lib/admin-session";
 
 const categoryTableMap: Record<string, string> = {
   Barangay: "barangay",
@@ -11,6 +12,7 @@ const categoryTableMap: Record<string, string> = {
 };
 
 export async function POST(params: NextRequest) {
+  if (!await getAdminSession()) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   const form = (await params.formData()) as unknown as globalThis.FormData;
   const category = form.get("category") as string;
   const name = form.get("name") as string;

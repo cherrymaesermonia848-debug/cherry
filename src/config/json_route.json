@@ -14,7 +14,9 @@
     "delete_news" : "/services/supabase/admin/delete_news",
     "retrieve_events" : "/services/supabase/admin/retrieve_events",
     "delete_events" : "/services/supabase/admin/delete_events",
-    "festivals" : "/services/supabase/admin/festivals"
+    "festivals" : "/services/supabase/admin/festivals",
+    "admin_management" : "/services/supabase/admin/admin_management",
+    "admin_invitation" : "/services/supabase/admin/admin_invitation"
   },
   "auth" : {
     "signin" : "/services/supabase/auth/signin"
@@ -23,7 +25,6 @@
     "festivals" : "/services/supabase/festivals/public"
   },
   "jwt" : {
-    "auth" : "/services/jwt/auth",
     "verify" : "/services/jwt/verify",
     "deauth" : "/services/jwt/deauth"
   }

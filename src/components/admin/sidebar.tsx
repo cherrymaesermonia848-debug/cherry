@@ -21,6 +21,7 @@ const navigationItems = [
   { label: "Gallery", href: "/admin/gallery" },
   { label: "Events", href: "/admin/events" },
   { label: "Festivals", href: "/admin/festivals" },
+  { label: "Admin Management", href: "/admin/management" },
   { label: "Settings", href: "/admin/settings" },
 ];
 

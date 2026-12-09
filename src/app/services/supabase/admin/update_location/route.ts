@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib";
 import { randomUUID } from "node:crypto";
+import { getAdminSession } from "@/lib/admin-session";
 
 const bucketName = "locations_image";
 
@@ -117,6 +118,7 @@ async function deleteLocationImage(table: string, recordId: number, imageIndex: 
 }
 
 export async function POST(req: NextRequest) {
+  if (!await getAdminSession()) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   let id: number;
   let category: string;
   let fields: Record<string, unknown>;

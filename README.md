@@ -87,6 +87,22 @@ This "one column per possible table" pattern exists because Postgres can't have 
 - **Gallery**: bulk image upload to Supabase Storage, live preview grid of previously uploaded images, per-image delete (removes both the storage file and the database row).
 - **News & Events**: two-step location picker (choose a category, then choose a specific place in that category), posts show newest-first.
 - All list views auto-refresh after create/update/delete so the admin never needs to manually reload.
+- **Admin invitations**: the existing administrator accounts are retained as `MAIN_ADMIN`; invitations create `ADMIN` accounts after a single-use, 48-hour setup link is accepted.
+
+To enable Admin invitations, apply `supabase/migrations/20261210_admin_invitations.sql` to the project database and configure these server-only values in `.env.local` (and in the production deployment environment):
+
+```
+JWT_SECRET=your-long-random-secret
+SMTP_HOST=your-smtp-host
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-smtp-username
+SMTP_PASSWORD=your-smtp-password
+SMTP_FROM=Tourism SmartHeritage Pontevedra <no-reply@example.com>
+NEXT_PUBLIC_SITE_URL=https://your-site.example
+```
+
+`NEXT_PUBLIC_SITE_URL` is optional for local development; invitation links use the current request host when it is unset. SMTP credentials are read only by server routes and are never sent to the browser.
 
 ## Public Site Features
 

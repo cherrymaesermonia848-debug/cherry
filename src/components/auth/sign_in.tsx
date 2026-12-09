@@ -28,7 +28,6 @@ export default function Sign_in() {
     const response = await Fetch_to(json_route.auth.signin, { email: email, password: password });
 
     if (response.success) {
-      await Fetch_to(json_route.jwt.auth, { email: email });
       router.push("/admin");
     } else {
       setMessage(response.message);

@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib";
+import { getAdminSession } from "@/lib/admin-session";
 
 const bucketName = "gallery";
 
 export async function POST(req: NextRequest) {
+  if (!await getAdminSession()) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   const { id } = await req.json();
 
   if (!id) {
