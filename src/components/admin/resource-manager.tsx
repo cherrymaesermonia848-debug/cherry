@@ -136,6 +136,8 @@ export default function ResourceManager({
   const [pendingDelete, setPendingDelete] = useState<ResourceRecord | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deletingImageIndex, setDeletingImageIndex] = useState<number | null>(null);
+  const [imageFeedback, setImageFeedback] = useState("");
   const [feedback, setFeedback] = useState("");
   const [refresh, setRefresh] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -148,6 +150,8 @@ export default function ResourceManager({
 
   const openEditForm = (record: ResourceRecord) => {
     setFeedback("");
+    setImageFeedback("");
+    setDeletingImageIndex(null);
     setSelectedImages([]);
     setForm({
       name: record.name,
@@ -179,10 +183,55 @@ export default function ResourceManager({
     setEditingRecord(null);
     setForm(emptyResourceForm);
     setSelectedImages([]);
+    setImageFeedback("");
+    setDeletingImageIndex(null);
   };
 
   const handleImageSelection = (files: FileList | null) => {
     setSelectedImages(files ? Array.from(files) : []);
+  };
+
+  const deleteExistingImage = async (imageIndex: number) => {
+    if (!editingRecord || deletingImageIndex !== null) return;
+    if (!window.confirm("Delete this image from the location? This cannot be undone.")) return;
+
+    setDeletingImageIndex(imageIndex);
+    setImageFeedback("");
+    try {
+      const response = await Fetch_to(json_route.admin.update_location, {
+        id: editingRecord.id,
+        category: title,
+        deleteImageIndex: imageIndex,
+      });
+
+      if (!response.success) {
+        setImageFeedback(`Image could not be deleted: ${response.message ?? "Please try again."}`);
+        return;
+      }
+
+      const responseData = response.data as { message?: ResourceRecord; storageDeleted?: boolean; storageShared?: boolean; storagePathFound?: boolean } | null;
+      const updatedRecord = responseData?.message;
+      if (!updatedRecord) {
+        setImageFeedback("Image was removed, but the updated record could not be loaded. Refresh before continuing.");
+        return;
+      }
+
+      setEditingRecord((current) => current ? { ...current, ...updatedRecord } : current);
+      setRecords((current) => current.map((record) => record.id === editingRecord.id ? { ...record, ...updatedRecord } : record));
+      setSelectedRecord((current) => current?.id === editingRecord.id ? { ...current, ...updatedRecord } : current);
+      setForm((current) => ({ ...current, image_src: normalizeImageUrls(updatedRecord.image_src).join(", ") }));
+      setImageFeedback(
+        responseData?.storageShared
+          ? "Image removed from this location. The shared storage file was kept."
+          : responseData?.storagePathFound && !responseData.storageDeleted
+            ? "Image removed from this location, but storage cleanup failed."
+            : "Image deleted from this location.",
+      );
+    } catch {
+      setImageFeedback("Image could not be deleted. Please try again.");
+    } finally {
+      setDeletingImageIndex(null);
+    }
   };
 
   const updateField = (field: keyof ResourceForm, value: string) => {
@@ -631,11 +680,17 @@ export default function ResourceManager({
                     <p className="mb-2 text-xs font-medium text-zinc-500">Current image{normalizeImageUrls(editingRecord.image_src).length === 1 ? "" : "s"}</p>
                     <div className="flex flex-wrap gap-3">
                       {normalizeImageUrls(editingRecord.image_src).map((imageUrl, index) => (
-                        <img key={`${imageUrl}-${index}`} src={imageUrl} alt={`${editingRecord.name} current image ${index + 1}`} className="size-24 rounded-md border border-zinc-200 object-cover" />
+                        <div key={`${imageUrl}-${index}`} className="flex w-24 flex-col gap-2">
+                          <img src={imageUrl} alt={`${editingRecord.name} current image ${index + 1}`} className="size-24 rounded-md border border-zinc-200 object-cover" />
+                          <button type="button" onClick={() => void deleteExistingImage(index)} disabled={deletingImageIndex !== null || isSaving} className="rounded-md border border-red-300 px-2 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
+                            {deletingImageIndex === index ? "Deleting..." : "Delete Image"}
+                          </button>
+                        </div>
                       ))}
                     </div>
                   </div>
                 ) : <p className="text-xs font-normal text-zinc-500">No image is currently saved.</p>}
+                {imageFeedback ? <p role="status" className="text-xs font-medium text-zinc-700">{imageFeedback}</p> : null}
                 <label className="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed border-zinc-300 bg-zinc-50 px-3 py-4 text-center transition hover:border-teal-600 hover:bg-teal-50">
                   <span className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white">Choose Image / Upload Image</span>
                   <span className="text-xs font-normal text-zinc-600">Selecting image files will replace the current image set when you save.</span>
