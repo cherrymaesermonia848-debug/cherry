@@ -66,7 +66,12 @@ export default function AccessibilityWidget({ language, onLanguageChange, compac
         event.stopPropagation();
         setIsOpen((open) => !open);
       }
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") {
+        setIsOpen((open) => {
+          if (open) window.setTimeout(() => triggerRef.current?.focus(), 0);
+          return false;
+        });
+      }
     };
     window.addEventListener("keydown", handleShortcut, true);
     return () => window.removeEventListener("keydown", handleShortcut, true);
@@ -78,41 +83,20 @@ export default function AccessibilityWidget({ language, onLanguageChange, compac
     if (!isOpen) return;
 
     const positionPanel = () => {
-      const trigger = triggerRef.current;
       const panel = panelRef.current;
-      if (!trigger || !panel) return;
-
-      const margin = 12;
-      const gap = 8;
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const panelWidth = Math.max(1, Math.min(336, viewportWidth - margin * 2));
-      const maxHeight = Math.max(1, viewportHeight - margin * 2);
-      panel.style.width = `${panelWidth}px`;
-      panel.style.maxHeight = `${maxHeight}px`;
-
-      const triggerRect = trigger.getBoundingClientRect();
-      const panelHeight = Math.min(panel.scrollHeight, maxHeight);
-      const left = Math.max(margin, Math.min(triggerRect.right - panelWidth, viewportWidth - panelWidth - margin));
-      const belowTop = triggerRect.bottom + gap;
-      const top = belowTop + panelHeight <= viewportHeight - margin
-        ? belowTop
-        : Math.max(margin, triggerRect.top - panelHeight - gap);
-
-      panel.style.left = `${left}px`;
-      panel.style.top = `${top}px`;
+      if (!panel) return;
+      panel.style.maxHeight = `${Math.max(1, window.innerHeight - 32)}px`;
     };
 
+    const originalBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     positionPanel();
     window.addEventListener("resize", positionPanel);
-    window.addEventListener("scroll", positionPanel, true);
     window.visualViewport?.addEventListener("resize", positionPanel);
-    window.visualViewport?.addEventListener("scroll", positionPanel);
     return () => {
       window.removeEventListener("resize", positionPanel);
-      window.removeEventListener("scroll", positionPanel, true);
       window.visualViewport?.removeEventListener("resize", positionPanel);
-      window.visualViewport?.removeEventListener("scroll", positionPanel);
+      document.body.style.overflow = originalBodyOverflow;
     };
   }, [isOpen]);
 
@@ -135,7 +119,8 @@ export default function AccessibilityWidget({ language, onLanguageChange, compac
   return (
     <div className="accessibility-widget relative z-[60] shrink-0" onClick={(event) => event.stopPropagation()}>
       {isOpen && typeof document !== "undefined" ? createPortal(
-        <section ref={panelRef} id="accessibility-panel" aria-labelledby="accessibility-panel-title" className="accessibility-widget fixed left-3 top-3 z-[1000] max-h-[calc(100dvh-1.5rem)] w-[min(21rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-2xl [scrollbar-width:thin] sm:p-4">
+        <div className="accessibility-widget fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) togglePanel(); }}>
+        <section ref={panelRef} id="accessibility-panel" role="dialog" aria-modal="true" aria-labelledby="accessibility-panel-title" className="accessibility-widget relative max-h-[calc(100dvh-2rem)] w-[min(392px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-2xl [scrollbar-width:thin] sm:p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 id="accessibility-panel-title" className="text-base font-bold">{t("Accessibility")}</h2>
             <button ref={closeButtonRef} type="button" onClick={togglePanel} aria-label={t("Close accessibility settings")} className="grid size-8 place-items-center rounded-md text-lg text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">×</button>
@@ -173,7 +158,8 @@ export default function AccessibilityWidget({ language, onLanguageChange, compac
           </details>
           <button type="button" onClick={resetSettings} className="mt-2 min-h-10 w-full rounded-lg border border-blue-700 px-2.5 text-sm font-bold text-blue-800 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">{t("Reset accessibility settings")}</button>
           <p className="mt-2 text-center text-xs text-slate-500">{t("Keyboard shortcut: Ctrl + F2")}</p>
-        </section>,
+        </section>
+        </div>,
         document.body,
       ) : null}
       <div className={`accessibility-widget relative shrink-0 ${compact ? "w-full" : "flex w-[60px] justify-center pt-1"}`}>
