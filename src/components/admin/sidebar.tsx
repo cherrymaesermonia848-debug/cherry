@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Fetch_to } from "@/utilities";
 import json_route from "@/config/json_route.json";
 
@@ -21,18 +21,30 @@ const navigationItems = [
   { label: "Gallery", href: "/admin/gallery" },
   { label: "Events", href: "/admin/events" },
   { label: "Festivals", href: "/admin/festivals" },
-  { label: "Admin Management", href: "/admin/management" },
   { label: "Settings", href: "/admin/settings" },
 ];
 
 export default function SideBar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [isMainAdmin, setIsMainAdmin] = useState(false);
   const [isLocationsOpen, setIsLocationsOpen] = useState(
     locationItems.some((item) => pathname === item.href),
   );
 
   const isLocationActive = locationItems.some((item) => pathname === item.href);
+
+  useEffect(() => {
+    let active = true;
+    void Fetch_to(json_route.jwt.verify).then((response) => {
+      if (active) setIsMainAdmin(response.success && response.data?.user?.role === "MAIN_ADMIN");
+    });
+    return () => { active = false; };
+  }, []);
+
+  const visibleNavigationItems = isMainAdmin
+    ? [...navigationItems.slice(0, -1), { label: "Admin Management", href: "/admin/management" }, ...navigationItems.slice(-1)]
+    : navigationItems;
 
   const handleLogout = async() => {
     const confirmedLogout = window.confirm("Are you sure you want to log out?");
@@ -116,7 +128,7 @@ export default function SideBar() {
         {isOpen ? (
           <nav className="grid gap-1 border-t border-zinc-200 px-4 py-3">
             {renderLocationsDropdown(true)}
-            {navigationItems.map((item) => {
+            {visibleNavigationItems.map((item) => {
               const isActive = pathname === item.href;
 
               return (
@@ -154,7 +166,7 @@ export default function SideBar() {
 
         <nav className="flex flex-col gap-2">
           {renderLocationsDropdown()}
-          {navigationItems.map((item) => {
+          {visibleNavigationItems.map((item) => {
             const isActive = pathname === item.href;
 
             return (

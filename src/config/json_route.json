@@ -19,7 +19,10 @@
     "admin_invitation" : "/services/supabase/admin/admin_invitation"
   },
   "auth" : {
-    "signin" : "/services/supabase/auth/signin"
+    "signin" : "/services/supabase/auth/signin",
+    "forgot_password" : "/services/supabase/auth/forgot-password",
+    "reset_password" : "/services/supabase/auth/reset-password",
+    "confirm_admin_email" : "/services/supabase/auth/confirm-admin-email"
   },
   "public" : {
     "festivals" : "/services/supabase/festivals/public"

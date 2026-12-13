@@ -17,8 +17,12 @@ Environment variables needed (add to `.env.local`):
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=your-project-url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+SUPABASE_URL=your-project-url
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 ```
+
+Keep `SUPABASE_SERVICE_ROLE_KEY` server-only. Copy `.env.example` to `.env.local` and fill in values from the Supabase project settings.
 
 ## Project Structure
 
@@ -89,10 +93,9 @@ This "one column per possible table" pattern exists because Postgres can't have 
 - All list views auto-refresh after create/update/delete so the admin never needs to manually reload.
 - **Admin invitations**: the existing administrator accounts are retained as `MAIN_ADMIN`; invitations create `ADMIN` accounts after a single-use, 48-hour setup link is accepted.
 
-To enable Admin invitations, apply `supabase/migrations/20261210_admin_invitations.sql` to the project database and configure these server-only values in `.env.local` (and in the production deployment environment):
+Admin invitation email is sent by server routes. Configure these server-only values in `.env.local` and the production deployment environment:
 
 ```
-JWT_SECRET=your-long-random-secret
 SMTP_HOST=your-smtp-host
 SMTP_PORT=587
 SMTP_SECURE=false
@@ -103,6 +106,14 @@ NEXT_PUBLIC_SITE_URL=https://your-site.example
 ```
 
 `NEXT_PUBLIC_SITE_URL` is optional for local development; invitation links use the current request host when it is unset. SMTP credentials are read only by server routes and are never sent to the browser.
+
+## Supabase Auth Migration
+
+Admin sign-in uses Supabase Auth. Admin roles and active status are stored separately in `public.admin_profiles`.
+
+Admin sign-in uses Supabase Auth, with roles and active status stored in `public.admin_profiles`. The invitation and security migrations are kept in `supabase/migrations`; check `supabase migration list --linked` for the target project before applying migrations. The migrations already recorded for production include `20261210_admin_invitations.sql`, `20261210120000_supabase_auth_admin_profiles.sql`, `20261213120000_admin_invitation_single_use.sql`, and `20261213130000_admin_security_and_audit.sql`.
+
+This deployment preserves existing linked Auth identities and profiles. Do not run a bulk account importer as part of this deployment. New administrator accounts are created through the existing invitation flow with the `ADMIN` role. During the rollback window, invitations, password changes, and status changes keep legacy `public.auth` rows synchronized.
 
 ## Public Site Features
 

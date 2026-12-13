@@ -25,12 +25,17 @@ export default function Sign_in() {
       return;
     }
 
-    const response = await Fetch_to(json_route.auth.signin, { email: email, password: password });
+    try {
+      const response = await Fetch_to(json_route.auth.signin, { email, password });
 
-    if (response.success) {
-      router.push("/admin");
-    } else {
-      setMessage(response.message);
+      if (response.success) {
+        router.push("/admin");
+      } else {
+        setMessage(response.message);
+        setLoading(false);
+      }
+    } catch {
+      setMessage("Could not sign in. Please try again.");
       setLoading(false);
     }
   };
@@ -105,7 +110,7 @@ export default function Sign_in() {
             </button>
 
             <div className="mt-6 flex flex-col items-center gap-3 text-center sm:mt-7 sm:gap-4">
-              <a className="text-base font-semibold text-[#08743b] underline decoration-[#08743b]/60 underline-offset-4 transition hover:text-[#064e2b]" href="#">Forgot Password?</a>
+              <Link className="text-base font-semibold text-[#08743b] underline decoration-[#08743b]/60 underline-offset-4 transition hover:text-[#064e2b]" href="/auth/forgot-password">Forgot Password?</Link>
               <Link className="inline-flex min-h-10 items-center gap-2 text-base font-semibold text-[#08743b] underline decoration-[#08743b]/60 underline-offset-4 transition hover:text-[#064e2b]" href="/">
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-current"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" /></svg>
                 Back to Home

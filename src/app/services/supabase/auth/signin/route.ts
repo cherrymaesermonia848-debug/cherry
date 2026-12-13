@@ -1,62 +1,86 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseServer } from "@/lib";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
+import { supabaseServer } from "@/lib";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { recordAdminLogin } from "@/lib/admin-audit";
 
-async function verifyPassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
-  return bcrypt.compare(plainPassword, hashedPassword);
+async function findAuthUser(email: string) {
+  for (let page = 1; ; page += 1) {
+    const { data, error } = await supabaseServer.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) return null;
+    const user = data.users.find((candidate) => candidate.email?.toLowerCase() === email.toLowerCase());
+    if (user) return user;
+    if (data.users.length < 1000) return null;
+  }
 }
 
-export async function POST(params: NextRequest) {
+export async function POST(request: NextRequest) {
   try {
-    const { email, password } = await params.json();
+    const parsed = await request.json().catch(() => null);
+    const body = parsed && typeof parsed === "object" ? parsed as Record<string, unknown> : {};
+    const email = typeof body.email === "string" ? body.email.trim() : "";
+    const password = typeof body.password === "string" ? body.password : "";
 
     if (!email || !password) {
       return NextResponse.json({ success: false, error: "Email and password are required" }, { status: 400 });
     }
 
-    const { data, error } = await supabaseServer
-      .from("auth")
-      .select("email, passwd, role, status")
-      .eq("email", email)
-      .single();
+    const supabase = await createSupabaseServerClient();
+    let { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
-    if (error || !data) {
-      // don't reveal whether the email exists — same message either way
-      return NextResponse.json({ success: false, error: "Invalid credentials" }, { status: 401 });
+    // For accounts retained during the migration, permit a one-time password
+    // upgrade only when the submitted password matches the old bcrypt hash.
+    if (error && (error.code === "invalid_credentials" || error.status === 400)) {
+      const authUser = await findAuthUser(email);
+      if (authUser?.email_confirmed_at) {
+        const [{ data: legacyAdmin }, { data: profile }] = await Promise.all([
+          supabaseServer.from("auth").select("email, passwd, role, status").ilike("email", email).maybeSingle(),
+          supabaseServer.from("admin_profiles").select("role, status").eq("user_id", authUser.id).maybeSingle(),
+        ]);
+
+        const validAdmin = legacyAdmin
+          && profile
+          && legacyAdmin.status === "active"
+          && profile.status === "active"
+          && legacyAdmin.role === profile.role
+          && (profile.role === "MAIN_ADMIN" || profile.role === "ADMIN");
+
+        if (validAdmin && await bcrypt.compare(password, legacyAdmin.passwd)) {
+          const { error: updateError } = await supabaseServer.auth.admin.updateUserById(authUser.id, { password });
+          if (!updateError) {
+            const migratedSignIn = await supabase.auth.signInWithPassword({ email, password });
+            data = migratedSignIn.data;
+            error = migratedSignIn.error;
+          }
+        }
+      }
     }
 
-    if (data.status !== "active") {
-      return NextResponse.json({ success: false, error: "This administrator account is inactive" }, { status: 403 });
+    if (error || !data.user) {
+      await recordAdminLogin({ email, eventType: "login_failed", userAgent: request.headers.get("user-agent") });
+      return NextResponse.json({ success: false, error: "Invalid email or password" }, { status: 401 });
     }
 
-    const isMatch = await verifyPassword(password, data.passwd);
+    const { data: profile, error: profileError } = await supabaseServer
+      .from("admin_profiles")
+      .select("email, role, status")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
 
-    if (!isMatch) {
-      return NextResponse.json({ success: false, error: "Invalid credentials" }, { status: 401 });
+    if (profileError || !profile || profile.status !== "active" || !["MAIN_ADMIN", "ADMIN"].includes(profile.role)) {
+      await supabase.auth.signOut({ scope: "local" });
+      await recordAdminLogin({ email: profile?.email ?? email, userId: data.user.id, eventType: "login_failed", userAgent: request.headers.get("user-agent") });
+      return NextResponse.json({ success: false, error: "This account is not authorized or is inactive" }, { status: 403 });
     }
 
-    const secret = process.env.JWT_SECRET;
-    if (!secret) {
-      return NextResponse.json({ success: false, error: "Authentication is not configured" }, { status: 500 });
-    }
+    await recordAdminLogin({ email: profile.email, userId: data.user.id, eventType: "login_success", userAgent: request.headers.get("user-agent") });
 
-    const token = jwt.sign({ email: data.email }, secret, { expiresIn: "12h" });
-    (await cookies()).set({
-      name: "token",
-      value: token,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 60 * 60 * 12,
+    return NextResponse.json({
+      success: true,
+      message: "Logged in",
+      user: { email: profile.email, role: profile.role },
     });
-
-    return NextResponse.json({ success: true, message: "Logged in", user: { email: data.email, role: data.role } }, { status: 200 });
-
-  } catch (err) {
-    console.error("Unexpected error: ", err);
+  } catch {
     return NextResponse.json({ success: false, error: "Something went wrong" }, { status: 500 });
   }
 }

@@ -1,7 +1,7 @@
 export default async function Fetch_to(
 	dir: string,
 	payload: Record<string, unknown> = {},
-	headers: Record<string, string> = { "x-api-key": process.env.API_KEY || "" },
+	headers: Record<string, string> = {},
 	retries: number = 3,      // number of attempts
 	delay: number = 1000      // wait time between attempts in ms
 	) {

@@ -33,7 +33,7 @@ const rateLimit = (req: NextRequest, options: RateLimitOptions) => {
 
     const existing = rateLimitMap.get(key);
 
-    if (!existing || now > existing.resetAt) {
+    if (!existing || now >= existing.resetAt) {
         const resetAt = now + options.windowMs;
         rateLimitMap.set(key, { count: 1, resetAt });
         return { allowed: true, remaining: options.max - 1, resetAt, key };
