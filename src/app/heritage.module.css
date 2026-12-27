@@ -4,7 +4,7 @@
   width: 100%;
   overflow: hidden;
   padding: 5rem max(1.25rem, calc((100vw - 1320px) / 2)) 8.5rem;
-  background-color: #003b28;
+  background-color: #064e35;
   color: #fffefa;
 }
 
@@ -26,7 +26,7 @@
 
 .backgroundOverlay {
   z-index: 1;
-  background: rgb(0 59 40 / 30%);
+  background: rgb(6 78 53 / 68%);
 }
 
 @keyframes heritageBackgroundFade {
@@ -58,7 +58,7 @@
   width: clamp(2rem, 9vw, 5.75rem);
   height: 1px;
   flex: 0 0 auto;
-  background: #c99a35;
+  background: #dccb91;
 }
 
 .cardLabel { color: #06452f; }
@@ -87,11 +87,11 @@
   justify-content: center;
   gap: .55rem;
   margin-top: .9rem;
-  color: #c99a35;
+  color: #dccb91;
   font-size: .8rem;
 }
 
-.flourish span { width: 4.5rem; height: 1px; background: #c99a35; }
+.flourish span { width: 4.5rem; height: 1px; background: #dccb91; }
 
 .cardGrid {
   position: relative;
@@ -109,7 +109,7 @@
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgb(201 154 53 / 68%);
+  border: 1px solid rgb(220 203 145 / 68%);
   border-radius: 50% 50% 1.25rem 1.25rem / 6rem 6rem 1.25rem 1.25rem;
   background: #fff;
   box-shadow: 0 10px 28px rgb(40 48 37 / 7%);
@@ -129,7 +129,7 @@
   height: clamp(210px, 23vw, 315px);
   flex: 0 0 auto;
   overflow: hidden;
-  border-bottom: 1px solid #c99a35;
+  border-bottom: 1px solid #dccb91;
   border-radius: 50% 50% 0 0 / 30% 30% 0 0;
   background: #fffefa;
 }
@@ -152,15 +152,229 @@
 .cardDescription { width: 100%; margin-top: .8rem; color: #343a35; font-size: .95rem; line-height: 1.65; text-align: center; white-space: pre-line; }
 .cardButton { display: inline-flex; min-height: 2.8rem; align-items: center; justify-content: center; gap: .9rem; margin-top: auto; transform: translateY(1.7rem); border: 0; border-radius: 999px; background: #06452f; padding: .55rem 1.35rem; color: #fffdf7; font-size: .9rem; font-weight: 600; transition: background-color 220ms ease, transform 220ms ease; cursor: pointer; }
 .cardButton:hover { transform: translateY(1.7rem) translateX(2px); background: #003b28; }
-.cardButton span { color: #e0b54d; font-size: 1.2rem; }
+.cardButton span { color: #dccb91; font-size: 1.2rem; }
 .officials { z-index: 1; width: 100%; margin-top: 1rem; overflow: hidden; border: 1px solid #d8c99f; border-radius: .5rem; background: #fffdf7; color: #343a35; text-align: left; }
 .officials thead { background: #06452f; color: #fffdf7; }
 .officials tbody tr { border-top: 1px solid #e8e0cd; }
 
 .wave { position: absolute; z-index: 3; right: 0; bottom: 0; left: 0; height: 3.5rem; }
 .wave svg { display: block; width: 100%; height: 100%; }
-.waveGold { fill: #c99a35; }
-.waveGreen { fill: #003b28; }
+.waveGold { fill: #dccb91; }
+.waveGreen { fill: #064e35; }
+
+.categoryShowcase::before,
+.categoryShowcase::after {
+  position: absolute;
+  right: -5%;
+  bottom: -1.5rem;
+  left: -5%;
+  height: 6.8rem;
+  content: "";
+  pointer-events: none;
+  clip-path: ellipse(70% 62% at 50% 100%);
+}
+
+.categoryShowcase::before {
+  z-index: 0;
+  bottom: -0.7rem;
+  background: linear-gradient(90deg, #bba96d, #dccb91 48%, #bba96d);
+}
+
+.categoryShowcase::after {
+  z-index: 0;
+  height: 5.2rem;
+  background: #00613d;
+}
+
+.destinationShowcase {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgb(8 103 71 / 28%), transparent 42%),
+    radial-gradient(ellipse at 88% 82%, rgb(6 78 53 / 25%), transparent 36%),
+    linear-gradient(135deg, #064e35, #086747 52%, #064e35);
+  color: #fffdf5;
+}
+
+.destinationShowcase::before,
+.destinationShowcase::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.destinationShowcase::before {
+  opacity: .12;
+  background-image:
+    linear-gradient(115deg, transparent 0 48%, rgb(220 203 145 / 18%) 48.1% 48.2%, transparent 48.3%),
+    linear-gradient(25deg, transparent 0 70%, rgb(255 253 245 / 12%) 70.1% 70.2%, transparent 70.3%);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.destinationShowcase::after {
+  inset: auto 0 0;
+  height: 12rem;
+  opacity: .12;
+  background-image: linear-gradient(to top, rgb(8 103 71 / 22%), transparent);
+  mask-image: linear-gradient(to top, #000, transparent);
+}
+
+.destinationTrack {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(.75rem, 1.2vw, 1.15rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 3.75rem .25rem 5.25rem;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+
+.destinationTrack::-webkit-scrollbar { display: none; }
+
+.destinationCard {
+  position: relative;
+  display: flex;
+  height: clamp(30rem, 39vw, 34rem);
+  min-width: 0;
+  flex: 0 0 clamp(12.5rem, 17.2vw, 15.75rem);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid rgb(220 203 145 / 52%);
+  border-radius: 1.15rem;
+  background: #086747;
+  box-shadow: 0 15px 36px rgb(0 0 0 / 25%);
+  scroll-snap-align: center;
+  transition: border-color 260ms ease, box-shadow 260ms ease, transform 500ms cubic-bezier(.2,.75,.25,1);
+}
+
+.destinationCardLower { transform: translateY(4.5rem); }
+.destinationCardActive { border-color: #dccb91; box-shadow: 0 0 0 1px rgb(220 203 145 / 28%), 0 0 26px rgb(220 203 145 / 18%), 0 18px 38px rgb(0 35 23 / 25%); }
+.destinationCard:hover { border-color: rgb(220 203 145 / 90%); }
+.destinationCardLower:hover { transform: translateY(4.1rem); }
+
+.destinationImage,
+.destinationFallback,
+.destinationOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.destinationImage { display: block; object-fit: cover; object-position: center; transition: transform 750ms cubic-bezier(.2,.75,.25,1); }
+.destinationCard:hover .destinationImage { transform: scale(1.035); }
+.destinationFallback { background: linear-gradient(145deg, #086747, #21835e 52%, #064e35); }
+.destinationOverlay { background: linear-gradient(180deg, rgb(6 78 53 / 12%), rgb(6 78 53 / 28%) 38%, rgb(3 48 32 / 86%)); }
+
+.destinationCardContent {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.destinationCardContent::before {
+  display: none;
+}
+
+.destinationDiamond {
+  display: none;
+}
+
+.destinationDiamondTop { top: 25%; left: calc(50% - .19rem); }
+.destinationDiamondRight { top: calc(50% - .19rem); right: 9%; }
+.destinationDiamondBottom { bottom: 25%; left: calc(50% - .19rem); }
+.destinationDiamondLeft { top: calc(50% - .19rem); left: 9%; }
+
+.destinationName {
+  max-width: 100%;
+  color: #fffdf5;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 2vw, 2.35rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 52%);
+}
+
+.destinationDescription {
+  display: -webkit-box;
+  max-width: 17rem;
+  margin-top: .9rem;
+  overflow: hidden;
+  color: rgb(255 253 245 / 94%);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: .84rem;
+  font-style: italic;
+  line-height: 1.55;
+  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.destinationDiscoverButton {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.8rem;
+  border: 1px solid rgb(220 203 145 / 88%);
+  background: rgb(6 78 53 / 40%);
+  padding: .55rem 1rem;
+  color: #fffdf5;
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transition: color 220ms ease, border-color 220ms ease, background-color 220ms ease;
+  cursor: pointer;
+}
+
+.destinationDiscoverButton:hover { border-color: #dccb91; background: #dccb91; color: #064e35; }
+.destinationDiscoverButton:focus-visible,
+.destinationArrow:focus-visible,
+.destinationMoreButton:focus-visible { outline: 2px solid #dccb91; outline-offset: 4px; }
+
+.destinationControls { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.destinationArrow { display: grid; width: 2.8rem; height: 2.8rem; place-items: center; border: 1px solid #dccb91; border-radius: 50%; background: rgb(6 78 53 / 88%); color: #fffdf5; font-size: 1.8rem; line-height: 1; transition: background-color 220ms ease, color 220ms ease; cursor: pointer; }
+.destinationArrow:hover { background: #dccb91; color: #064e35; }
+.destinationCounter { min-width: 4.5rem; color: #fffdf5; font-family: Georgia, "Times New Roman", serif; font-size: .9rem; font-style: italic; text-align: center; }
+.destinationMoreButton { min-height: 2.8rem; border: 1px solid #dccb91; border-radius: 999px; background: transparent; padding: .65rem 1.6rem; color: #fffdf5; font-size: .72rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; transition: background-color 220ms ease, color 220ms ease; cursor: pointer; }
+.destinationMoreButton:hover { background: #dccb91; color: #064e35; }
+.destinationEmptyState { margin: 2rem 0; border: 1px solid rgb(220 203 145 / 45%); border-radius: 1rem; background: rgb(8 103 71 / 68%); padding: 2.5rem 1.25rem; color: #fffdf5; font-family: Georgia, "Times New Roman", serif; font-style: italic; text-align: center; }
+
+@media (max-width: 700px) {
+  .destinationTrack { gap: .8rem; padding: 2rem .15rem 3rem; }
+  .destinationCard { height: 31rem; flex-basis: min(78vw, 17rem); }
+  .destinationCardLower { transform: translateY(2rem); }
+  .destinationCardLower:hover { transform: translateY(1.7rem); }
+  .destinationName { font-size: 1.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destinationTrack { scroll-behavior: auto; }
+  .destinationCard,
+  .destinationImage,
+  .destinationDiscoverButton,
+  .destinationArrow,
+  .destinationMoreButton { transition-duration: .01ms; }
+}
 
 @media (max-width: 1023px) {
   .section { padding-top: 4.5rem; }

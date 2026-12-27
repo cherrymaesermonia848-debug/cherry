@@ -27,7 +27,7 @@ body {
 }
 
 .info-editorial-section {
-  background: #898b70;
+  background: linear-gradient(135deg, #064e35, #086747 52%, #064e35);
 }
 
 .info-arch-frame {

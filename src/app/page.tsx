@@ -383,6 +383,9 @@ export default function Home() {
   const [placeIndex, setPlaceIndex] = useState(0);
   const [now, setNow] = useState<Date | null>(null);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+  const [destinationCarouselIndexes, setDestinationCarouselIndexes] = useState<Record<string, number>>({});
+  const destinationCarouselRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const destinationCarouselProgrammaticTokensRef = useRef<Record<string, number>>({});
   const [expandedInfoSections, setExpandedInfoSections] = useState<Record<string, boolean>>({});
   const [selectedHeritageId, setSelectedHeritageId] = useState("about");
   const [openHeritageModal, setOpenHeritageModal] = useState<"about" | "history" | "culture" | null>(null);
@@ -503,7 +506,7 @@ export default function Home() {
   const festivalPageCount = Math.max(1, Math.ceil(otherFestivals.length / festivalCardsPerPage));
   const activeFestivalPage = Math.min(festivalCarouselPage, festivalPageCount - 1);
   const visibleFestivals = otherFestivals.slice(activeFestivalPage * festivalCardsPerPage, (activeFestivalPage + 1) * festivalCardsPerPage);
-  const visiblePlaceCount = 3;
+  const visiblePlaceCount = 5;
   const skipMapResetRef = useRef(false);
   const [selectedMapCategory, setSelectedMapCategory] = useState("");
   const [selectedMapId, setSelectedMapId] = useState("");
@@ -790,6 +793,26 @@ export default function Home() {
   const toggleSection = (id: string) => {
     setExpandedSections((current) => ({ ...current, [id]: !current[id] }));
   };
+  const updateDestinationCarouselIndex = (id: string, carousel: HTMLDivElement) => {
+    const cards = Array.from(carousel.querySelectorAll<HTMLElement>("[data-destination-card]"));
+    if (cards.length === 0) return;
+    const center = carousel.getBoundingClientRect().left + carousel.clientWidth / 2;
+    const activeCard = cards.reduce((closestCard, card) => {
+      const cardCenter = card.getBoundingClientRect().left + card.offsetWidth / 2;
+      const closestCenter = closestCard.getBoundingClientRect().left + closestCard.offsetWidth / 2;
+      return Math.abs(cardCenter - center) < Math.abs(closestCenter - center) ? card : closestCard;
+    }, cards[0]);
+    const activeIndex = Number(activeCard.dataset.destinationIndex);
+    if (!Number.isFinite(activeIndex)) return;
+    setDestinationCarouselIndexes((current) => current[id] === activeIndex ? current : { ...current, [id]: activeIndex });
+  };
+  const moveDestinationCarousel = (id: string, total: number, direction: -1 | 1) => {
+    if (total < 2) return;
+    setDestinationCarouselIndexes((current) => ({
+      ...current,
+      [id]: ((current[id] ?? 0) + direction + total) % total,
+    }));
+  };
   const openDestinationDetails = (item: Destination, category: string) => {
     setSelectedDestination({ ...item, category });
     setActiveImageIndex(0);
@@ -808,6 +831,31 @@ export default function Home() {
     );
   };
   const closeDestinationDetails = () => setSelectedDestination(null);
+
+  useEffect(() => {
+    for (const [id, index] of Object.entries(destinationCarouselIndexes)) {
+      const carousel = destinationCarouselRefs.current[id];
+      const activeCard = carousel?.querySelector<HTMLElement>(`[data-destination-index="${index}"]`);
+      if (!carousel || !activeCard) continue;
+      const carouselBounds = carousel.getBoundingClientRect();
+      const cardBounds = activeCard.getBoundingClientRect();
+      const cardCenter = cardBounds.left - carouselBounds.left + carousel.scrollLeft + cardBounds.width / 2;
+      const maxScroll = carousel.scrollWidth - carousel.clientWidth;
+      const targetScroll = Math.max(0, Math.min(maxScroll, cardCenter - carousel.clientWidth / 2));
+      if (Math.abs(carousel.scrollLeft - targetScroll) < 1) continue;
+      const token = (destinationCarouselProgrammaticTokensRef.current[id] ?? 0) + 1;
+      destinationCarouselProgrammaticTokensRef.current[id] = token;
+      const previousScrollBehavior = carousel.style.scrollBehavior;
+      carousel.style.scrollBehavior = "auto";
+      carousel.scrollLeft = targetScroll;
+      carousel.style.scrollBehavior = previousScrollBehavior;
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        if (destinationCarouselProgrammaticTokensRef.current[id] === token) {
+          delete destinationCarouselProgrammaticTokensRef.current[id];
+        }
+      }));
+    }
+  }, [destinationCarouselIndexes, expandedSections]);
 
   useEffect(() => {
     if (galleryViewerIndex === null && !selectedDestination) return;
@@ -1373,7 +1421,7 @@ export default function Home() {
               return (
                 <div className="info-editorial-grid mx-auto grid w-full max-w-[1320px] items-center gap-10 md:gap-12 lg:grid-cols-[.92fr_1.08fr] lg:gap-24">
                   <div className="info-editorial-image min-w-0">
-                    <div className="info-arch-frame relative mx-auto h-[min(112vw,470px)] w-full max-w-[420px] overflow-hidden bg-[#777960] sm:h-[540px] lg:h-[min(74vh,720px)] lg:max-w-[490px]">
+                    <div className="info-arch-frame relative mx-auto h-[min(112vw,470px)] w-full max-w-[420px] overflow-hidden bg-[#086747] sm:h-[540px] lg:h-[min(74vh,720px)] lg:max-w-[490px]">
                       <img src={image} alt={imageAlt} className={`h-full w-full object-cover transition-[scale,opacity] duration-[1800ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transform-none motion-reduce:transition-none ${isRevealed ? "scale-100 opacity-100" : "scale-[1.12] opacity-0"}`} />
                     </div>
                   </div>
@@ -1443,26 +1491,30 @@ export default function Home() {
         )
       ))}
 
-      <section id="explore" className="relative isolate flex min-h-[calc(100svh-7rem)] overflow-hidden bg-[#10281d] px-5 py-14 text-white sm:px-8 lg:min-h-[min(820px,calc(100svh-7rem))] lg:items-center lg:px-16">
+      <section id="explore" className={`relative isolate flex min-h-[calc(100svh-7rem)] overflow-hidden bg-[#10281d] px-5 py-14 text-white sm:px-8 lg:min-h-[min(820px,calc(100svh-7rem))] lg:items-center lg:px-16 ${heritageStyles.categoryShowcase}`}>
         {categoryPreviewImageMap[place.category] ? (
           <img key={place.category} src={categoryPreviewImageMap[place.category]} alt="" className="absolute inset-0 -z-30 h-full w-full object-cover transition-opacity duration-700" />
         ) : (
           <div className={`absolute inset-0 -z-30 bg-gradient-to-br ${place.fallback}`} />
         )}
-        <div className="absolute inset-0 -z-20 bg-gradient-to-r from-black/75 via-black/45 to-black/35" />
-        <div className="absolute inset-0 -z-10 bg-black/15" />
+        <div className="absolute inset-0 -z-20 bg-gradient-to-r from-[#032319]/90 via-[#06432e]/65 to-[#063c2b]/30" />
+        <div className="absolute inset-0 -z-10 bg-[#00634f]/10" />
 
-        <div className="mx-auto grid w-full max-w-[1500px] items-center gap-10 pb-14 lg:grid-cols-[.82fr_1.18fr] lg:gap-8 lg:pb-12">
-          <div key={place.title} className="animate-[ponte-fade_.55s_ease-out] lg:pl-2">
-            <p className="mb-4 text-xs font-bold uppercase tracking-[.32em] text-[#bce5c8]">Discover Pontevedra</p>
-            <h1 className="max-w-xl text-5xl font-black leading-[.98] tracking-tight sm:text-6xl lg:text-7xl xl:text-8xl">{place.title}</h1>
-            <p className="mt-6 max-w-lg text-base leading-7 text-white/90 sm:text-lg sm:leading-8">{place.desc}</p>
-            <a className="mt-8 inline-flex items-center rounded-sm bg-[#0b8c47] px-7 py-3.5 text-base font-bold text-white shadow-lg transition hover:bg-[#08733a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" href={place.href}>
-              See More <span className="ml-3" aria-hidden="true">→</span>
+        <div className="relative z-10 mx-auto grid w-full max-w-[1500px] items-center gap-8 pb-16 lg:grid-cols-[.82fr_1.18fr] lg:gap-10 lg:pb-16">
+          <div key={place.title} className="max-w-2xl animate-[ponte-fade_.55s_ease-out] lg:pl-2">
+            <p className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[.32em] text-white">
+              <span aria-hidden="true" className="h-px w-10 bg-[#e2b541] sm:w-14" />
+              Discover Pontevedra
+              <span aria-hidden="true" className="h-px w-10 bg-[#e2b541] sm:w-14" />
+            </p>
+            <h1 className="max-w-xl font-serif text-5xl font-medium italic leading-[.98] tracking-tight text-[#fffdf6] capitalize sm:text-6xl lg:text-7xl xl:text-8xl">{place.title.toLowerCase()}</h1>
+            <p className="mt-6 max-w-lg font-serif text-lg italic leading-7 text-white/95 sm:text-xl sm:leading-8">{place.desc}</p>
+            <a className="mt-8 inline-flex min-h-14 items-center gap-3 rounded-full border-2 border-[#f2d471] bg-[#06432e]/35 px-7 py-3.5 text-base font-bold text-white shadow-[0_0_24px_rgba(242,212,113,.18)] transition hover:bg-[#d7ac46] hover:text-[#153c2b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" href={place.href}>
+              See More <span aria-hidden="true">→</span>
             </a>
           </div>
 
-          <div className="relative flex min-w-0 items-center justify-center gap-3 sm:gap-5 lg:justify-end lg:gap-6">
+          <div className="relative grid min-w-0 grid-cols-3 items-center gap-2 sm:gap-4 lg:gap-5 lg:pt-2">
             {[-1, 0, 1].map((offset) => {
               const index = (placeIndex + offset + places.length) % places.length;
               const item = places[index];
@@ -1475,89 +1527,123 @@ export default function Home() {
                   aria-label={`Show ${item.title}`}
                   aria-current={active ? "true" : undefined}
                   onClick={() => showPlace(index)}
-                  className={`group relative h-[min(54vh,390px)] min-h-[230px] min-w-0 flex-1 overflow-hidden rounded-2xl shadow-2xl transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${active ? "z-10 max-w-[340px] scale-100 opacity-100" : "max-w-[270px] scale-[.88] opacity-75 hover:scale-[.92] hover:opacity-100"} ${offset === -1 ? "origin-right" : offset === 1 ? "origin-left" : ""}`}
+                  className={`group relative min-h-0 min-w-0 overflow-hidden rounded-[1.6rem] shadow-2xl transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${active ? "h-[min(54vh,450px)] min-h-[300px] border-[3px] border-[#f2d471] shadow-[0_0_30px_rgba(242,212,113,.38)] sm:min-h-[350px]" : "h-[min(48vh,390px)] min-h-[250px] border-2 border-white/50 opacity-90 hover:opacity-100 sm:min-h-[300px]"} w-full`}
                 >
                   {image ? <img key={item.title} src={image} alt={item.title} className="absolute inset-0 h-full w-full animate-[ponte-fade_.65s_ease-out] object-cover transition duration-700 group-hover:scale-105" /> : <span key={item.title} className={`absolute inset-0 animate-[ponte-fade_.65s_ease-out] bg-gradient-to-br ${item.fallback}`} />}
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                  <span className={`absolute bottom-0 left-0 right-0 p-4 text-left text-sm font-black tracking-wide sm:p-5 sm:text-lg ${active ? "opacity-100" : "opacity-85"}`}>{item.title}</span>
+                  <span className="absolute inset-0 bg-gradient-to-t from-[#032a20]/95 via-[#063c2b]/20 to-transparent" />
+                  <span aria-hidden="true" className="absolute bottom-[4.7rem] left-1/2 -translate-x-1/2 text-3xl text-[#f2d471] drop-shadow-md">{item.category === "Beaches" ? "☀" : item.category === "Resort" ? "▰" : item.category === "Cafe" ? "♨" : item.category === "Heritage" ? "◇" : item.category === "Barangay" ? "⌂" : "⌖"}</span>
+                  <span className={`absolute bottom-0 left-0 right-0 p-3 text-center text-[11px] font-black tracking-wide sm:p-5 sm:text-sm lg:text-base ${active ? "opacity-100" : "opacity-85"}`}>{item.title}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3">
-          <button aria-label="Previous destination" className="grid size-11 place-items-center rounded-sm bg-white text-xl font-bold text-[#0b6d36] shadow-lg transition hover:bg-[#dff2e5]" type="button" onClick={prevPlace}>←</button>
-          <span className="min-w-12 text-center text-xs font-semibold tracking-widest text-white/80">{String(placeIndex + 1).padStart(2, "0")} / {String(places.length).padStart(2, "0")}</span>
-          <button aria-label="Next destination" className="grid size-11 place-items-center rounded-sm bg-white text-xl font-bold text-[#0b6d36] shadow-lg transition hover:bg-[#dff2e5]" type="button" onClick={nextPlace}>→</button>
+        <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[#f2d471] bg-[#063c2b]/45 px-3 py-2 backdrop-blur-sm">
+          <button aria-label="Previous destination" className="grid size-11 place-items-center rounded-full border-2 border-[#f2d471] bg-[#06432e]/85 text-xl font-bold text-white transition hover:bg-[#d7ac46] hover:text-[#153c2b]" type="button" onClick={prevPlace}>←</button>
+          <div className="flex items-center gap-2.5 px-1" role="group" aria-label="Destination slides">{places.map((item, index) => <button key={item.category} type="button" onClick={() => showPlace(index)} aria-label={`Show ${item.title}`} aria-current={placeIndex === index ? "true" : undefined} className={`size-2.5 rounded-full transition ${placeIndex === index ? "scale-110 bg-[#f2c94c]" : "bg-white/75 hover:bg-white"}`} />)}</div>
+          <button aria-label="Next destination" className="grid size-11 place-items-center rounded-full border-2 border-[#f2d471] bg-[#06432e]/85 text-xl font-bold text-white transition hover:bg-[#d7ac46] hover:text-[#153c2b]" type="button" onClick={nextPlace}>→</button>
         </div>
       </section>
 
 
-      {destinationSections.map((section, sectionIndex) => {
+      {destinationSections.map((section) => {
         const isExpanded = expandedSections[section.id];
-        const visibleItems = isExpanded ? section.items : section.items.slice(0, visiblePlaceCount);
+        const activeDestinationIndex = Math.min(destinationCarouselIndexes[section.id] ?? 0, Math.max(section.items.length - 1, 0));
+        const windowStart = isExpanded ? 0 : Math.min(Math.max(0, activeDestinationIndex - Math.floor(visiblePlaceCount / 2)), Math.max(section.items.length - visiblePlaceCount, 0));
+        const visibleItems = isExpanded ? section.items : section.items.slice(windowStart, windowStart + visiblePlaceCount);
         const hiddenCount = section.items.length - visiblePlaceCount;
 
         return (
           <section
             id={section.id}
-            className={`${sectionIndex % 2 === 0 ? "bg-white" : "bg-[#f7f7f7]"} px-5 py-20 lg:px-20`}
+            className={`${heritageStyles.destinationShowcase} px-5 py-16 sm:px-8 sm:py-20 lg:px-12`}
             key={section.id}
           >
-            <div className="mx-auto max-w-7xl">
-              <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="relative z-10 mx-auto w-full max-w-[1380px]">
+              <header className="mb-5 flex flex-col gap-4 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-sm font-black uppercase tracking-[0.18em] text-[#0b6d36]">{section.eyebrow}</p>
-                  <h2 className="mt-3 text-4xl font-black text-[#123126] sm:text-5xl">{section.title}</h2>
-                  <p className="mt-4 max-w-2xl text-lg leading-8 text-[#666666]">{section.text}</p>
+                  <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-[#fffdf5]"><span aria-hidden="true" className="h-px w-8 bg-[#dccb91]" />{section.eyebrow}<span aria-hidden="true" className="h-px w-8 bg-[#dccb91]" /></p>
+                  <h2 className="mt-3 font-serif text-4xl font-medium italic tracking-tight text-white sm:text-5xl lg:text-6xl">{section.title}</h2>
+                  <p className="mt-3 max-w-3xl font-serif text-base italic leading-7 text-[#fffdf5]/90 sm:text-lg sm:leading-8">{section.text}</p>
                 </div>
-                <a
-                  className="inline-flex h-12 items-center justify-center bg-[#0b6d36] px-7 text-sm font-black uppercase tracking-wide text-white transition hover:bg-[#07552a]"
-                  href="#stay"
-                >
-                  View Location Map
-                </a>
-              </div>
+              </header>
 
-              <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {visibleItems.map((item) => (
-                  <article className="overflow-hidden border border-[#e2e8e4] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl" key={item.name}>
-                    {item.images[0] ? (
-                      <FadeImage src={item.images[0]} alt={item.name} className="h-52 w-full object-cover" />
-                    ) : (
-                      <div className="h-52 bg-gradient-to-br from-[#1e4c38] via-[#8fb36d] to-[#d8c371]" />
-                    )}
-                    <div className="p-6">
-                      <p className="text-sm font-black uppercase tracking-[0.16em] text-[#0b6d36]">{item.location}</p>
-                      <h3 className="mt-3 text-2xl font-black text-[#161616]">{item.name}</h3>
-                      <p className="mt-3 min-h-20 text-base leading-7 text-[#666666]">{language === "fil" ? item.description_fil || translateDatabaseContent(item.description, language) || item.description : item.description}</p>
-                      <div className="mt-6 flex flex-wrap gap-3">
-                        
-                        <button
-                          className="inline-flex h-11 items-center justify-center border border-[#0b6d36] px-5 text-sm font-black text-[#0b6d36] transition hover:bg-[#edf7f0]"
-                          type="button"
-                          onClick={() => openDestinationDetails(item, section.category)}
+              {visibleItems.length > 0 ? (
+                <>
+                  <div
+                    className={heritageStyles.destinationTrack}
+                    ref={(element) => { destinationCarouselRefs.current[section.id] = element; }}
+                    onScroll={(event) => {
+                      if (!destinationCarouselProgrammaticTokensRef.current[section.id]) {
+                        updateDestinationCarouselIndex(section.id, event.currentTarget);
+                      }
+                    }}
+                    role="region"
+                    aria-label={`${section.title} destinations`}
+                    tabIndex={0}
+                  >
+                    {visibleItems.map((item, index) => {
+                      const destinationIndex = windowStart + index;
+                      const isActive = destinationIndex === activeDestinationIndex;
+                      const description = language === "fil" ? item.description_fil || translateDatabaseContent(item.description, language) || item.description : item.description;
+                      return (
+                        <article
+                          className={`${heritageStyles.destinationCard} ${index % 2 === 1 ? heritageStyles.destinationCardLower : ""} ${isActive ? heritageStyles.destinationCardActive : ""}`}
+                          data-destination-card
+                          data-destination-index={destinationIndex}
+                          key={`${item.id}-${item.name}`}
+                          aria-current={isActive ? "true" : undefined}
                         >
-                          View Details
-                        </button>
-                      </div>
+                          {item.images[0] ? (
+                            <img src={item.images[0]} alt={item.name} loading="lazy" className={heritageStyles.destinationImage} />
+                          ) : (
+                            <span aria-hidden="true" className={heritageStyles.destinationFallback} />
+                          )}
+                          <span aria-hidden="true" className={heritageStyles.destinationOverlay} />
+                          <span aria-hidden="true" className={`${heritageStyles.destinationDiamond} ${heritageStyles.destinationDiamondTop}`} />
+                          <span aria-hidden="true" className={`${heritageStyles.destinationDiamond} ${heritageStyles.destinationDiamondRight}`} />
+                          <span aria-hidden="true" className={`${heritageStyles.destinationDiamond} ${heritageStyles.destinationDiamondBottom}`} />
+                          <span aria-hidden="true" className={`${heritageStyles.destinationDiamond} ${heritageStyles.destinationDiamondLeft}`} />
+                          <div className={heritageStyles.destinationCardContent}>
+                            <h3 className={heritageStyles.destinationName}>{item.name}</h3>
+                            <p className={heritageStyles.destinationDescription}>{description || "Discover this destination in Pontevedra."}</p>
+                            <button
+                              type="button"
+                              className={heritageStyles.destinationDiscoverButton}
+                              onClick={() => openDestinationDetails(item, section.category)}
+                              aria-label={`Discover more about ${item.name}`}
+                            >
+                              Discover More
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  {section.items.length > 1 ? (
+                    <div className={heritageStyles.destinationControls}>
+                      <button type="button" aria-label={`Previous ${section.title} destination`} className={heritageStyles.destinationArrow} onClick={() => moveDestinationCarousel(section.id, section.items.length, -1)}>‹</button>
+                      <span className={heritageStyles.destinationCounter} aria-live="polite">{activeDestinationIndex + 1} / {section.items.length}</span>
+                      <button type="button" aria-label={`Next ${section.title} destination`} className={heritageStyles.destinationArrow} onClick={() => moveDestinationCarousel(section.id, section.items.length, 1)}>›</button>
                     </div>
-                  </article>
-                ))}
-              </div>
+                  ) : null}
+                </>
+              ) : (
+                <div className={heritageStyles.destinationEmptyState}>No destinations are available in this category right now.</div>
+              )}
 
-              {hiddenCount > 0 && (
-                <div className="mt-10 flex justify-center">
+              {hiddenCount > 0 ? (
+                <div className="mt-5 flex justify-center sm:mt-7">
                   <button
-                    className="inline-flex h-12 min-w-40 items-center justify-center bg-[#0b6d36] px-8 text-sm font-black uppercase tracking-wide text-white transition hover:bg-[#07552a]"
+                    className={heritageStyles.destinationMoreButton}
                     type="button"
                     onClick={() => toggleSection(section.id)}
                   >
                     {isExpanded ? "Show Less" : `See More (${hiddenCount})`}
                   </button>
                 </div>
-              )}
+              ) : null}
             </div>
           </section>
         );
